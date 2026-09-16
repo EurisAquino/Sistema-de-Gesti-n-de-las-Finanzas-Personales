@@ -1,0 +1,16 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Node / Vite
+node_modules/
+dist/
+*.local
+
+# Editores / SO
+.idea/
+.DS_Store
+Thumbs.db

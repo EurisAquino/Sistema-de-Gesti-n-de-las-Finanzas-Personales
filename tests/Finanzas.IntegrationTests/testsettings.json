@@ -1,0 +1,5 @@
+{
+  "ConnectionStrings": {
+    "MySqlServer": "server=127.0.0.1;port=3306;user=finanzas_app;password=Finanzas.Dev.2026"
+  }
+}

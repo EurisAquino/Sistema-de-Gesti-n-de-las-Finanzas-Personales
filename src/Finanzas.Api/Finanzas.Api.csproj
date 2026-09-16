@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <!-- Credenciales del administrador inicial en desarrollo: dotnet user-secrets set ADMIN_PASSWORD "..." -->
+    <UserSecretsId>finanzas-personales-api-7c2f4b1e</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modules\Finanzas.Modules.Identidad\Finanzas.Modules.Identidad.csproj" />
+    <ProjectReference Include="..\Modules\Finanzas.Modules.Catalogos\Finanzas.Modules.Catalogos.csproj" />
+    <ProjectReference Include="..\Modules\Finanzas.Modules.Usuarios\Finanzas.Modules.Usuarios.csproj" />
+    <ProjectReference Include="..\Modules\Finanzas.Modules.Transacciones\Finanzas.Modules.Transacciones.csproj" />
+    <ProjectReference Include="..\Modules\Finanzas.Modules.Cortes\Finanzas.Modules.Cortes.csproj" />
+  </ItemGroup>
+
+</Project>

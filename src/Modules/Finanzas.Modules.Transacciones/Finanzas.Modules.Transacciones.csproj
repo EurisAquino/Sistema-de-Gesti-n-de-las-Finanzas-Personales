@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\BuildingBlocks\Finanzas.SharedKernel\Finanzas.SharedKernel.csproj" />
+    <ProjectReference Include="..\Finanzas.Modules.Catalogos\Finanzas.Modules.Catalogos.csproj" />
+    <ProjectReference Include="..\Finanzas.Modules.Usuarios\Finanzas.Modules.Usuarios.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Finanzas.UnitTests" />
+  </ItemGroup>
+
+</Project>

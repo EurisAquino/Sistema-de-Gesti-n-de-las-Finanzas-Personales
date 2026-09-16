@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Finanzas.Api/Finanzas.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Finanzas.SharedKernel/Finanzas.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/Finanzas.Modules.Identidad/Finanzas.Modules.Identidad.csproj" />
+    <Project Path="src/Modules/Finanzas.Modules.Catalogos/Finanzas.Modules.Catalogos.csproj" />
+    <Project Path="src/Modules/Finanzas.Modules.Usuarios/Finanzas.Modules.Usuarios.csproj" />
+    <Project Path="src/Modules/Finanzas.Modules.Transacciones/Finanzas.Modules.Transacciones.csproj" />
+    <Project Path="src/Modules/Finanzas.Modules.Cortes/Finanzas.Modules.Cortes.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Finanzas.UnitTests/Finanzas.UnitTests.csproj" />
+    <Project Path="tests/Finanzas.IntegrationTests/Finanzas.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
