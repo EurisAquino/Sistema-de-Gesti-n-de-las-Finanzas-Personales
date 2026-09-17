@@ -98,8 +98,8 @@ export function AppLayout() {
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
       <aside
         className={cn(
-          'no-print fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border bg-surface transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
-          menuAbierto ? 'translate-x-0 shadow-2xl' : '-translate-x-full',
+          'no-print fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border bg-bg transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
+          menuAbierto ? 'translate-x-0 shadow-overlay' : '-translate-x-full',
         )}
       >
         <div className="flex h-16 items-center justify-between px-5">
@@ -120,7 +120,7 @@ export function AppLayout() {
             .filter((seccion) => !seccion.soloAdmin || esAdmin)
             .map((seccion) => (
               <div key={seccion.titulo} className="mt-4">
-                <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-wider text-fg-subtle uppercase">{seccion.titulo}</p>
+                <p className="caption px-3 pb-1.5 text-fg-muted">{seccion.titulo}</p>
                 <ul className="space-y-0.5">
                   {seccion.items.map(({ to, label, icon: Icono }) => (
                     <li key={to}>
@@ -130,8 +130,8 @@ export function AppLayout() {
                         onClick={() => setMenuAbierto(false)}
                         className={({ isActive }) =>
                           cn(
-                            'flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
-                            isActive ? 'bg-primary-soft text-primary' : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
+                            'flex items-center gap-3 rounded-full px-3 py-2 text-sm transition-colors',
+                            isActive ? 'bg-primary font-semibold text-primary-fg' : 'text-fg hover:bg-surface-muted',
                           )
                         }
                       >
@@ -146,7 +146,7 @@ export function AppLayout() {
         </nav>
       </aside>
 
-      {menuAbierto && <div className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden" onClick={() => setMenuAbierto(false)} aria-hidden />}
+      {menuAbierto && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setMenuAbierto(false)} aria-hidden />}
 
       <div className="flex min-w-0 flex-col">
         <header className="no-print sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-bg/80 px-4 backdrop-blur-md sm:px-6">
@@ -162,7 +162,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
           <Suspense fallback={<Skeleton className="h-96 w-full" />}>
             <Outlet />
           </Suspense>
@@ -179,12 +179,12 @@ function SelectorUsuario() {
   if (!usuario) return null
 
   return (
-    <label className="flex items-center gap-2 rounded-xl border border-border bg-surface py-1 pr-1 pl-1.5 shadow-sm">
-      <span className="flex size-7 items-center justify-center rounded-full bg-primary-soft text-[11px] font-semibold text-primary" aria-hidden>
+    <label className="flex items-center gap-2 rounded-full border border-border bg-surface py-1 pr-3 pl-1">
+      <span className="flex size-7 items-center justify-center rounded-full bg-surface-muted text-[11px] font-semibold text-fg" aria-hidden>
         {iniciales(usuario.nombre)}
       </span>
       <span className="sr-only">Usuario activo</span>
-      <select value={usuario.id} onChange={(e) => seleccionar(Number(e.target.value))} className="max-w-44 cursor-pointer truncate bg-transparent pr-1 text-sm font-medium text-fg focus:outline-none">
+      <select value={usuario.id} onChange={(e) => seleccionar(Number(e.target.value))} className="max-w-44 cursor-pointer truncate bg-transparent pr-1 text-sm text-fg focus-visible:outline-2 focus-visible:outline-primary">
         {usuarios.map((u) => (
           <option key={u.id} value={u.id}>
             {u.nombre}
@@ -220,7 +220,7 @@ function MenuSesion() {
 
   return (
     <div className="flex items-center gap-2 border-l border-border pl-3">
-      <span className="flex size-8 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary" aria-hidden>
+      <span className="flex size-8 items-center justify-center rounded-full bg-surface-muted text-xs font-semibold text-fg" aria-hidden>
         {iniciales(nombreCompleto(sesion))}
       </span>
       <div className="hidden leading-tight sm:block">

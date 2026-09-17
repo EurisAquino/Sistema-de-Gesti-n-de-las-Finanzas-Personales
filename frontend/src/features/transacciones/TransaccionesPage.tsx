@@ -151,7 +151,7 @@ export function TransaccionesPage() {
   const tiposConcepto = filtros.tipo === 'Ingreso' ? tiposIngreso.data : filtros.tipo === 'Egreso' ? tiposEgreso.data : undefined
 
   const columnas: Column<Transaccion>[] = [
-    { key: 'id', header: 'No.', sortable: true, cell: (t) => <span className="tabular text-fg-subtle">#{t.id}</span> },
+    { key: 'id', header: 'No.', sortable: true, cell: (t) => <span className="tabular text-fg-muted">#{t.id}</span> },
     { key: 'fecha', header: 'Fecha', sortable: true, cell: (t) => <span className="tabular whitespace-nowrap">{formatFecha(t.fechaTransaccion)}</span> },
     {
       key: 'concepto',
@@ -166,7 +166,7 @@ export function TransaccionesPage() {
             <span className="sr-only">{t.tipo}</span>
           </span>
           <div className="min-w-0">
-            <p className={cn('truncate font-medium', t.estado === 'Anulada' && 'text-fg-subtle line-through')}>{t.concepto}</p>
+            <p className={cn('truncate font-medium', t.estado === 'Anulada' && 'text-fg-muted line-through')}>{t.concepto}</p>
             <p className="truncate text-xs text-fg-muted">{[t.tipoConcepto, t.renglonEgreso].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
@@ -189,7 +189,7 @@ export function TransaccionesPage() {
       align: 'right',
       sortable: true,
       cell: (t) => (
-        <span className={cn('tabular font-semibold whitespace-nowrap', t.estado === 'Anulada' ? 'text-fg-subtle line-through' : t.tipo === 'Ingreso' ? 'text-income' : 'text-fg')}>
+        <span className={cn('tabular font-semibold whitespace-nowrap', t.estado === 'Anulada' ? 'text-fg-muted line-through' : t.tipo === 'Ingreso' ? 'text-income' : 'text-fg')}>
           {t.tipo === 'Ingreso' ? '+' : '−'}
           {formatMoneda(t.monto)}
         </span>

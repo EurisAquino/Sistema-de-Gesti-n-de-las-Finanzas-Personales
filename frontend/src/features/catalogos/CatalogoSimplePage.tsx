@@ -59,7 +59,7 @@ export function CatalogoSimplePage({ config }: { config: CatalogoConfig }) {
   const cambiarEstado = useCambiarEstadoCatalogo(config.ruta)
 
   const columnas: Column<CatalogoSimple>[] = [
-    { key: 'id', header: 'ID', cell: (item) => <span className="tabular text-fg-subtle">#{item.id}</span>, className: 'w-20' },
+    { key: 'id', header: 'ID', cell: (item) => <span className="tabular text-fg-muted">#{item.id}</span>, className: 'w-20' },
     { key: 'descripcion', header: 'Descripción', cell: (item) => <span className="font-medium">{item.descripcion}</span> },
     ...columnasAutoria<CatalogoSimple>(esAdmin),
     { key: 'estado', header: 'Estado', cell: (item) => <EstadoBadge activo={item.activo} />, className: 'w-32' },

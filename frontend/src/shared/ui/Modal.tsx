@@ -37,13 +37,13 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         if (event.target === ref.current) onClose()
       }}
       className={cn(
-        'm-auto w-[calc(100%-2rem)] rounded-2xl border border-border bg-surface p-0 text-fg shadow-2xl backdrop:bg-slate-950/50 backdrop:backdrop-blur-sm',
+        'm-auto w-[calc(100%-2rem)] rounded-xl border border-border bg-surface p-0 text-fg shadow-overlay backdrop:bg-black/40 backdrop:backdrop-blur-md',
         anchos[size],
       )}
     >
       {open && (
         <div className="flex max-h-[85vh] flex-col">
-          <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
+          <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
             <div>
               <h2 className="text-lg font-semibold">{title}</h2>
               {description && <p className="mt-0.5 text-sm text-fg-muted">{description}</p>}
@@ -52,8 +52,8 @@ export function Modal({ open, onClose, title, description, children, footer, siz
               <X className="size-5" />
             </IconButton>
           </header>
-          <div className="overflow-y-auto px-6 py-5">{children}</div>
-          {footer && <footer className="flex justify-end gap-2 border-t border-border bg-surface-muted/50 px-6 py-3">{footer}</footer>}
+          <div className="overflow-y-auto p-6">{children}</div>
+          {footer && <footer className="flex justify-end gap-3 border-t border-border px-6 py-4">{footer}</footer>}
         </div>
       )}
     </dialog>

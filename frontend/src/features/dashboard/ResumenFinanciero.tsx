@@ -63,7 +63,7 @@ export function ResumenFinanciero({ resumen, limite, ultimas, enlaceTransaccione
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader title="Egresos por renglón" description="Distribución en los últimos 6 meses." />
-          <div className="p-5">
+          <div className="p-6">
             {cargando && <Skeleton className="h-40" />}
             {datos && datos.egresosPorRenglon.length === 0 && <EmptyState title="Sin egresos registrados" />}
             {datos && datos.egresosPorRenglon.length > 0 && <RankingBarras datos={datos.egresosPorRenglon.slice(0, 6)} total={datos.totalEgresos} />}
@@ -74,17 +74,17 @@ export function ResumenFinanciero({ resumen, limite, ultimas, enlaceTransaccione
           <CardHeader
             title="Últimas transacciones"
             actions={
-              <Link to={enlaceTransacciones} className="text-sm font-medium text-primary hover:underline">
+              <Link to={enlaceTransacciones} className="text-sm text-link underline-offset-4 hover:underline">
                 Ver todas
               </Link>
             }
           />
-          <ul className="divide-y divide-border px-5 py-2">
+          <ul className="divide-y divide-border px-6 py-2">
             {ultimas.isLoading && Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="my-3 h-10" />)}
             {ultimas.data?.items.length === 0 && <EmptyState title="Aún no hay transacciones" />}
             {ultimas.data?.items.map((t) => (
               <li key={t.id} className="flex items-center gap-3 py-3">
-                <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-xl', t.tipo === 'Ingreso' ? 'bg-income-soft text-income' : 'bg-expense-soft text-expense')}>
+                <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full', t.tipo === 'Ingreso' ? 'bg-income-soft text-income' : 'bg-expense-soft text-expense')}>
                   {t.tipo === 'Ingreso' ? <ArrowDownLeft className="size-4" /> : <ArrowUpRight className="size-4" />}
                   <span className="sr-only">{t.tipo}</span>
                 </span>

@@ -36,7 +36,7 @@ export function DataTable<T>({ columns, rows, rowKey, loading, empty, onRowClick
     <div className="overflow-x-auto">
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <thead>
-          <tr className="border-b border-border bg-surface-muted/60">
+          <tr className="border-b border-border bg-bg/60">
             {columns.map((col) => {
               const activo = sort?.key === col.key
               const contenido = (
@@ -50,12 +50,12 @@ export function DataTable<T>({ columns, rows, rowKey, loading, empty, onRowClick
                   key={col.key}
                   scope="col"
                   aria-sort={activo ? (sort.descending ? 'descending' : 'ascending') : undefined}
-                  className={cn('px-4 py-3 text-xs font-semibold tracking-wide text-fg-muted uppercase', alineacion[col.align ?? 'left'], col.className)}
+                  className={cn('caption px-4 py-3 text-fg-muted', alineacion[col.align ?? 'left'], col.className)}
                 >
                   {col.sortable && onSortChange ? (
                     <button
                       type="button"
-                      className={cn('inline-flex cursor-pointer items-center gap-1 uppercase hover:text-fg', activo && 'text-fg')}
+                      className={cn('inline-flex cursor-pointer items-center gap-1 hover:text-fg', activo && 'text-fg')}
                       onClick={() => onSortChange({ key: col.key, descending: activo ? !sort.descending : true })}
                     >
                       {contenido}
@@ -85,7 +85,7 @@ export function DataTable<T>({ columns, rows, rowKey, loading, empty, onRowClick
               <tr
                 key={rowKey(row)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
-                className={cn('border-b border-border transition-colors last:border-0 hover:bg-surface-muted/50', onRowClick && 'cursor-pointer')}
+                className={cn('border-b border-border transition-colors last:border-0 hover:bg-bg/70', onRowClick && 'cursor-pointer')}
               >
                 {columns.map((col) => (
                   <td key={col.key} className={cn('px-4 py-3 align-middle', alineacion[col.align ?? 'left'], col.className)}>
@@ -118,13 +118,13 @@ export function Pagination({ page, totalPages, totalItems, onPageChange }: Pagin
       <span className="tabular">
         {totalItems} registro{totalItems === 1 ? '' : 's'} · página {page} de {Math.max(totalPages, 1)}
       </span>
-      <div className="flex gap-1">
+      <div className="flex gap-2">
         <button
           type="button"
           aria-label="Página anterior"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-border bg-surface transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronLeft className="size-4" />
         </button>
@@ -133,7 +133,7 @@ export function Pagination({ page, totalPages, totalItems, onPageChange }: Pagin
           aria-label="Página siguiente"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
-          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-border bg-surface transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronRight className="size-4" />
         </button>

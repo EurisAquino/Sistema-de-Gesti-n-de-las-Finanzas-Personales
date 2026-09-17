@@ -24,13 +24,13 @@ export function EditUserPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader title="Datos del perfil" description="Nombre y datos de contacto." />
-          <div className="p-5">
+          <div className="p-6">
             <PerfilCuentaForm key={cuenta.updatedAt} cuenta={cuenta} onGuardado={() => navigate(`/admin/users/${cuenta.id}`)} />
           </div>
         </Card>
         <Card>
           <CardHeader title="Credenciales de acceso" description="Datos con los que la persona inicia sesión." />
-          <div className="p-5">
+          <div className="p-6">
             <CredentialsForm key={`${cuenta.email}|${cuenta.userName}`} cuenta={cuenta} />
           </div>
         </Card>

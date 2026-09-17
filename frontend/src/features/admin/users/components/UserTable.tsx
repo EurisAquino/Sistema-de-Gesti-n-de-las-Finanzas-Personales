@@ -28,13 +28,13 @@ export function UserTable({ cuentas, loading, sesionId, cambiandoEstado, onCambi
       header: 'Cuenta',
       cell: (c) => (
         <div className="flex items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary" aria-hidden>
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs font-semibold text-fg" aria-hidden>
             {iniciales(nombreCompleto(c))}
           </span>
           <div className="min-w-0">
             <p className="truncate font-medium">
               {nombreCompleto(c)}
-              {c.id === sesionId && <span className="ml-1.5 text-xs font-normal text-fg-subtle">(usted)</span>}
+              {c.id === sesionId && <span className="ml-1.5 text-xs font-normal text-fg-muted">(usted)</span>}
             </p>
             <p className="truncate text-xs text-fg-muted">
               @{c.userName} · {c.email}

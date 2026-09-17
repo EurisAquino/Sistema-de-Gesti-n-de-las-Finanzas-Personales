@@ -25,7 +25,7 @@ export function EstadoLimiteBadge({ estado }: { estado: Pick<EstadoLimiteEgresos
 export function LimiteEgresosCard({ estado, loading }: { estado?: EstadoLimiteEgresos; loading?: boolean }) {
   if (loading || !estado) {
     return (
-      <Card className="p-5">
+      <Card className="p-6">
         <Skeleton className="h-5 w-40" />
         <Skeleton className="mt-6 h-10 w-24" />
         <Skeleton className="mt-4 h-2.5 w-full" />
@@ -38,10 +38,10 @@ export function LimiteEgresosCard({ estado, loading }: { estado?: EstadoLimiteEg
   const tonoBarra = descripcion.tono === 'neutral' ? 'success' : descripcion.tono
 
   return (
-    <Card className="flex flex-col p-5">
+    <Card className="flex flex-col p-6">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold">Límite de egresos</h2>
+          <h2 className="text-lg font-semibold">Límite de egresos</h2>
           <p className="text-xs text-fg-muted">
             Período {formatFecha(estado.periodoDesde)} – {formatFecha(estado.periodoHasta)}
           </p>
@@ -54,7 +54,7 @@ export function LimiteEgresosCard({ estado, loading }: { estado?: EstadoLimiteEg
       ) : (
         <>
           <div className="mt-5 flex items-baseline gap-2">
-            <span className="tabular text-4xl font-semibold tracking-tight">{Math.round(estado.porcentajeUtilizado)}%</span>
+            <span className="tabular text-4xl font-semibold">{Math.round(estado.porcentajeUtilizado)}%</span>
             <span className="text-sm text-fg-muted">utilizado</span>
           </div>
           <div className="mt-3">

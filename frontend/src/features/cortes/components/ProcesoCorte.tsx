@@ -45,7 +45,7 @@ export function SimulacionCorteCard({ selector, periodo, onPeriodoChange, habili
   return (
     <Card className="h-full">
       <CardHeader title="Procesar corte" description="Revise la simulación antes de cerrar el período." />
-      <div className={cn('grid gap-3 p-5', selector ? 'sm:grid-cols-[1fr_7rem_10rem]' : 'grid-cols-[7rem_1fr] sm:max-w-sm')}>
+      <div className={cn('grid gap-3 p-6', selector ? 'sm:grid-cols-[1fr_7rem_10rem]' : 'grid-cols-[7rem_1fr] sm:max-w-sm')}>
         {selector}
         <Field label="Año">
           {(props) => <Input {...props} type="number" min={2000} max={2100} value={periodo.anio} onChange={(e) => onPeriodoChange({ ...periodo, anio: Number(e.target.value) })} />}
@@ -63,7 +63,7 @@ export function SimulacionCorteCard({ selector, periodo, onPeriodoChange, habili
         </Field>
       </div>
 
-      <div className="px-5 pb-5">
+      <div className="px-6 pb-6">
         {!habilitado && sinSeleccion}
         {habilitado && simulacion.isLoading && <Skeleton className="h-48 w-full" />}
         {habilitado && Boolean(simulacion.error) && (
@@ -73,7 +73,7 @@ export function SimulacionCorteCard({ selector, periodo, onPeriodoChange, habili
         )}
 
         {habilitado && corte && (
-          <div className="rounded-2xl border border-border bg-surface-muted/40 p-5">
+          <div className="rounded-2xl border border-border bg-surface-muted/40 p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-semibold">{formatMesAnio(corte.anio, corte.mes)}</p>
               <Badge tone="info">

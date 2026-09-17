@@ -22,7 +22,7 @@ export function MyProfilePage() {
         <div className="max-w-3xl space-y-4">
           <Card className="p-6">
             <div className="flex flex-wrap items-center gap-4">
-              <span className="flex size-14 items-center justify-center rounded-full bg-primary-soft text-lg font-semibold text-primary" aria-hidden>
+              <span className="flex size-14 items-center justify-center rounded-full bg-surface-muted text-lg font-semibold text-fg" aria-hidden>
                 {iniciales(nombreCompleto(perfil))}
               </span>
               <div className="min-w-0">
@@ -55,7 +55,7 @@ export function MyProfilePage() {
 function Dato({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
     <div className="flex gap-3 rounded-xl bg-surface-muted/60 px-4 py-3">
-      <span className="mt-0.5 text-fg-subtle" aria-hidden>
+      <span className="mt-0.5 text-fg-muted" aria-hidden>
         {icon}
       </span>
       <div className="min-w-0">

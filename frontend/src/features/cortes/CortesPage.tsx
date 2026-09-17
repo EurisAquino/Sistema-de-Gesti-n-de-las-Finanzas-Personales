@@ -114,7 +114,7 @@ function ProcesoLoteCard() {
   return (
     <Card className="h-full">
       <CardHeader title="Proceso por lote" description="Procesa el mismo período para todos los usuarios activos." />
-      <div className="grid grid-cols-2 gap-3 p-5">
+      <div className="grid grid-cols-2 gap-3 p-6">
         <Field label="Año">
           {(props) => <Input {...props} type="number" min={2000} max={2100} value={periodo.anio} onChange={(e) => setPeriodo((p) => ({ ...p, anio: Number(e.target.value) }))} />}
         </Field>

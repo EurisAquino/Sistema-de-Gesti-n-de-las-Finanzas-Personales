@@ -106,7 +106,7 @@ export function UsersPage() {
 
 function SegmentedEstado({ estado, onChange }: { estado: FiltroEstado; onChange: (estado: FiltroEstado) => void }) {
   return (
-    <div role="radiogroup" aria-label="Filtrar por estado" className="inline-flex rounded-xl border border-border bg-surface-muted p-1">
+    <div role="radiogroup" aria-label="Filtrar por estado" className="inline-flex rounded-full bg-surface-muted p-1">
       {opcionesEstado.map((opcion) => (
         <button
           key={opcion.value}
@@ -116,8 +116,8 @@ function SegmentedEstado({ estado, onChange }: { estado: FiltroEstado; onChange:
           onClick={() => onChange(opcion.value)}
           className={
             estado === opcion.value
-              ? 'cursor-pointer rounded-lg bg-surface px-3 py-1.5 text-sm font-medium text-fg shadow-sm'
-              : 'cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-fg-muted hover:text-fg'
+              ? 'cursor-pointer rounded-full bg-surface px-3.5 py-1.5 text-sm font-semibold text-fg ring-1 ring-border'
+              : 'cursor-pointer rounded-full px-3.5 py-1.5 text-sm text-fg hover:bg-surface/60'
           }
         >
           {opcion.label}

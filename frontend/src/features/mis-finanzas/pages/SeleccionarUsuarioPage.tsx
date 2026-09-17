@@ -42,7 +42,7 @@ export function SeleccionarUsuarioPage() {
       <div className="w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
           <img src="/favicon.svg" alt="" className="mb-3 size-12" />
-          <h1 className="text-2xl font-semibold tracking-tight">¿Con qué usuario desea continuar?</h1>
+          <h1 className="text-2xl font-semibold">¿Con qué usuario desea continuar?</h1>
           <p className="mt-1 text-sm text-fg-muted">
             Su cuenta{sesion ? ` @${sesion.userName}` : ''} tiene {data.usuarios.length} usuarios vinculados. Solo verá y podrá modificar los datos del usuario que seleccione.
           </p>
@@ -66,7 +66,7 @@ export function SeleccionarUsuarioPage() {
                     disabled={seleccionar.isPending}
                     className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-surface-muted disabled:cursor-wait disabled:opacity-70"
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary" aria-hidden>
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-sm font-semibold text-fg" aria-hidden>
                       {iniciales(usuario.nombre)}
                     </span>
                     <span className="min-w-0 flex-1">
@@ -79,7 +79,7 @@ export function SeleccionarUsuarioPage() {
                         Actual
                       </Badge>
                     )}
-                    {eligiendo ? <Loader2 className="size-4 animate-spin text-primary" aria-hidden /> : <ChevronRight className="size-4 text-fg-subtle" aria-hidden />}
+                    {eligiendo ? <Loader2 className="size-4 animate-spin text-fg-muted" aria-hidden /> : <ChevronRight className="size-4 text-fg-subtle" aria-hidden />}
                   </button>
                 </li>
               )

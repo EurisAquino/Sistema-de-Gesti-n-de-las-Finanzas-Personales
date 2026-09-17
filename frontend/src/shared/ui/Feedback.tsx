@@ -4,12 +4,12 @@ import { cn } from '@/shared/lib/cn'
 
 export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-fg">{title}</h1>
-        {description && <p className="mt-1 text-sm text-fg-muted">{description}</p>}
+        <h1 className="text-3xl font-semibold text-fg sm:text-4xl">{title}</h1>
+        {description && <p className="mt-2 text-base font-light text-fg sm:text-lg">{description}</p>}
       </div>
-      {actions && <div className="no-print flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="no-print flex flex-wrap items-center gap-3">{actions}</div>}
     </div>
   )
 }
@@ -17,8 +17,8 @@ export function PageHeader({ title, description, actions }: { title: string; des
 export function EmptyState({ title, description, action, icon }: { title: string; description?: string; action?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-      <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-surface-muted text-fg-subtle">{icon ?? <Inbox className="size-6" />}</div>
-      <p className="font-medium text-fg">{title}</p>
+      <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-surface-muted text-fg-muted">{icon ?? <Inbox className="size-6" />}</div>
+      <p className="text-lg font-semibold text-fg">{title}</p>
       {description && <p className="mt-1 max-w-sm text-sm text-fg-muted">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -31,14 +31,14 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function Alert({ tone = 'warning', title, children }: { tone?: 'warning' | 'danger' | 'info'; title?: string; children: ReactNode }) {
   const estilos = {
-    warning: 'border-warning/30 bg-warning-soft text-warning',
-    danger: 'border-expense/30 bg-expense-soft text-expense',
-    info: 'border-info/30 bg-info-soft text-info',
+    warning: 'border-warning/25 bg-warning-soft text-warning',
+    danger: 'border-expense/25 bg-expense-soft text-expense',
+    info: 'border-info/25 bg-info-soft text-info',
   }
   const Icono = tone === 'info' ? Info : AlertTriangle
 
   return (
-    <div role={tone === 'info' ? 'status' : 'alert'} className={cn('flex gap-3 rounded-xl border px-4 py-3 text-sm', estilos[tone])}>
+    <div role={tone === 'info' ? 'status' : 'alert'} className={cn('flex gap-3 rounded-lg border px-4 py-3 text-sm', estilos[tone])}>
       <Icono className="mt-0.5 size-4 shrink-0" aria-hidden />
       <div>
         {title && <p className="font-semibold">{title}</p>}

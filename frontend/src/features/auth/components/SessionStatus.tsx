@@ -9,7 +9,7 @@ export function PantallaCargaSesion() {
   return (
     <div className="flex min-h-screen items-center justify-center" role="status" aria-live="polite">
       <div className="flex items-center gap-3 text-sm text-fg-muted">
-        <Loader2 className="size-5 animate-spin text-primary" aria-hidden />
+        <Loader2 className="size-5 animate-spin text-fg-muted" aria-hidden />
         Verificando sesión…
       </div>
     </div>

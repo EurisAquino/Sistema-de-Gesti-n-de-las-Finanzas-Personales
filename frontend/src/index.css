@@ -2,10 +2,25 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Tokens semánticos: los componentes usan bg-surface, text-fg, etc. y el tema oscuro solo redefine variables. */
+/*
+ * Sistema visual — ver DESIGN.md (lenguaje de Apple: lienzo casi blanco, tipografía como
+ * voz principal, un único azul para la acción y profundidad por cambio de superficie,
+ * nunca por sombra).
+ *
+ * Los componentes usan tokens semánticos (bg-surface, text-fg, rounded-xl…) y el tema
+ * oscuro solo redefine variables. Desviaciones deliberadas respecto de DESIGN.md, que
+ * describe un sitio de marketing y no una aplicación de datos:
+ *   1. Barra lateral y tarjetas: una app con 17 destinos y paneles de datos las necesita.
+ *      Se resuelven planas, con hairline y cambio de superficie, sin sombra.
+ *   2. Paleta de datos (ingreso/egreso/aviso): el dominio financiero codifica signo y riesgo.
+ *   3. Texto de botón #ffffff y no #f4f8fb: este da 4.39:1 sobre #0071e3 (AA exige 4.5:1).
+ *   4. Tema oscuro derivado: el spec solo define el claro.
+ */
 @theme inline {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  /* SF Pro se usa donde el sistema lo trae (macOS/iOS); en el resto, Inter, su sustituto. */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
 
+  /* Superficies y tinta */
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
@@ -14,14 +29,19 @@
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);
 
+  /* Un color, un trabajo: #0071e3 solo rellena acciones y estados seleccionados */
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-fg: var(--primary-fg);
   --color-primary-soft: var(--primary-soft);
+  /* Acción con contorno y enlaces: el azul más profundo, donde un relleno sería demasiado */
+  --color-link: var(--link);
 
+  /* Paleta de datos: solo para signo financiero, estado y riesgo */
   --color-income: var(--income);
   --color-income-soft: var(--income-soft);
   --color-expense: var(--expense);
+  --color-expense-fg: var(--expense-fg);
   --color-expense-soft: var(--expense-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
@@ -30,74 +50,144 @@
 
   --color-chart-income: var(--chart-income);
   --color-chart-expense: var(--chart-expense);
+
+  /* Escala tipográfica (DESIGN.md · Type Scale). El tracking se aprieta en tamaños de texto
+     y se abre levemente desde 28px, como el corte Display. */
+  --text-xs: 12px;
+  --text-xs--line-height: 1.33;
+  --text-xs--letter-spacing: -0.022em;
+  --text-sm: 14px;
+  --text-sm--line-height: 1.29;
+  --text-sm--letter-spacing: -0.016em;
+  --text-base: 17px;
+  --text-base--line-height: 1.47;
+  --text-base--letter-spacing: -0.016em;
+  --text-lg: 21px;
+  --text-lg--line-height: 1.24;
+  --text-lg--letter-spacing: -0.005em;
+  --text-xl: 24px;
+  --text-xl--line-height: 1.29;
+  --text-xl--letter-spacing: -0.011em;
+  --text-2xl: 28px;
+  --text-2xl--line-height: 1.18;
+  --text-2xl--letter-spacing: 0.007em;
+  --text-3xl: 34px;
+  --text-3xl--line-height: 1.18;
+  --text-3xl--letter-spacing: -0.01em;
+  --text-4xl: 40px;
+  --text-4xl--line-height: 1.14;
+  --text-4xl--letter-spacing: 0.011em;
+  --text-5xl: 56px;
+  --text-5xl--line-height: 1.07;
+  --text-5xl--letter-spacing: 0.011em;
+
+  /* Pesos del sistema: 300 descriptores, 400 cuerpo y botones, 600 títulos. No existe 500,
+     así que font-medium se resuelve en 400 y la jerarquía la llevan tamaño y color. */
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 400;
+  --font-weight-semibold: 600;
+
+  /* Solo dos radios: 8px para tarjetas, imágenes e inputs; píldora (rounded-full) para todo
+     lo interactivo. Se remapea la escala para que rounded-lg/xl/2xl ya signifiquen 8px. */
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
+
+  /* La única sombra del sistema, reservada a capas flotantes (diálogo, cajón, tooltip). */
+  --shadow-overlay: var(--elevation-overlay);
 }
 
 :root {
-  --bg: #f5f7fb;
+  /* Frost es lienzo; el papel blanco es el cambio de superficie que agrupa datos */
+  --bg: #f5f5f7;
   --surface: #ffffff;
-  --surface-muted: #f1f4f9;
-  --border: #e3e8f0;
-  --fg: #0f172a;
-  --fg-muted: #475569;
-  --fg-subtle: #94a3b8;
+  --surface-muted: #e8e8ed;
+  --border: #d2d2d7;
 
-  --primary: #0f9f7a;
-  --primary-hover: #0c8567;
+  --fg: #1d1d1f;
+  --fg-muted: #707070;
+  /* Mist: solo grafismo (iconos, puntos). 3.7:1 sobre blanco, suficiente para iconos, no para texto. */
+  --fg-subtle: #858585;
+
+  --primary: #0071e3;
+  /* Más oscuro al presionar: un azul más claro dejaría el texto blanco por debajo de 4.5:1 */
+  --primary-hover: #0062c4;
   --primary-fg: #ffffff;
-  --primary-soft: #e3f6f0;
+  --primary-soft: #e8f2fc;
+  --link: #0066cc;
 
-  --income: #047857;
-  --income-soft: #dcf5ea;
-  --expense: #be123c;
-  --expense-soft: #fde6ec;
-  --warning: #b45309;
-  --warning-soft: #fdf0d9;
-  --info: #1d4ed8;
-  --info-soft: #e2eafd;
+  --income: #007a3d;
+  --income-soft: #e6f4ec;
+  --expense: #c10007;
+  --expense-fg: #ffffff;
+  --expense-soft: #fdeaea;
+  --warning: #8a5800;
+  --warning-soft: #f8f0e0;
+  --info: #0066cc;
+  --info-soft: #e8f2fc;
 
   /* Par validado para daltonismo (verde azulado / naranja), no verde/rojo. */
   --chart-income: #0f8f78;
   --chart-expense: #d9480f;
 
+  --elevation-overlay: 3px 5px 30px rgb(0 0 0 / 0.22);
+
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0a0f1a;
-  --surface: #111827;
-  --surface-muted: #172033;
-  --border: #243044;
-  --fg: #e8edf5;
-  --fg-muted: #a3b1c6;
-  --fg-subtle: #64748b;
+  --bg: #000000;
+  --surface: #1d1d1f;
+  --surface-muted: #2c2c2e;
+  --border: #424245;
 
-  --primary: #2cc79b;
-  --primary-hover: #4ad6ae;
-  --primary-fg: #04241b;
-  --primary-soft: #0f2e27;
+  --fg: #f5f5f7;
+  --fg-muted: #a1a1a6;
+  --fg-subtle: #86868b;
 
-  --income: #4ade9d;
-  --income-soft: #0f2d22;
-  --expense: #fb7197;
-  --expense-soft: #3a1522;
-  --warning: #fbbf4a;
-  --warning-soft: #3a2a0c;
-  --info: #7aa2ff;
-  --info-soft: #17244a;
+  --primary: #0071e3;
+  --primary-hover: #0062c4;
+  --primary-fg: #ffffff;
+  --primary-soft: #0d2a4a;
+  /* Signal Blue: sobre fondos oscuros el azul profundo no alcanza contraste */
+  --link: #2997ff;
 
-  --chart-income: #13a386;
-  --chart-expense: #e8590c;
+  --income: #3ecf8e;
+  --income-soft: #10261c;
+  --expense: #ff6166;
+  /* Tinta sobre el rojo claro del tema oscuro: #ffffff daría 2.94:1. */
+  --expense-fg: #2c0508;
+  --expense-soft: #2c1214;
+  --warning: #e3a008;
+  --warning-soft: #2a1f08;
+  --info: #2997ff;
+  --info-soft: #0d2a4a;
+
+  --chart-income: #2bb597;
+  --chart-expense: #f06a20;
+
+  --elevation-overlay: 3px 5px 30px rgb(0 0 0 / 0.6);
 
   color-scheme: dark;
 }
 
 @layer base {
   body {
-    @apply bg-bg font-sans text-fg antialiased;
+    @apply bg-bg font-sans text-base text-fg antialiased;
   }
 
   ::selection {
-    @apply bg-primary/25;
+    @apply bg-primary/20;
+  }
+
+  /* La lista desplegable nativa hereda el color del <select> pero no su fondo
+     (transparente → blanco del sistema), dejando texto claro sobre blanco en oscuro. */
+  option,
+  optgroup {
+    background-color: var(--surface);
+    color: var(--fg);
   }
 
   input[type='number']::-webkit-inner-spin-button {
@@ -109,6 +199,11 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+
+  /* Etiqueta pequeña: 12px semibold en caja normal, como las cabeceras del pie de Apple */
+  .caption {
+    @apply text-xs font-semibold;
+  }
 }
 
 @media print {
@@ -118,5 +213,17 @@
 
   body {
     background: white;
+  }
+}
+
+/* Respeta la preferencia del sistema: el sistema no depende del movimiento para comunicar estado. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

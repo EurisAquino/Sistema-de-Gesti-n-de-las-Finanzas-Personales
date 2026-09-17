@@ -69,7 +69,7 @@ export function ResetPasswordDialog({ cuenta, onClose }: { cuenta: Cuenta; onClo
                 type="button"
                 onClick={() => setVerPassword((valor) => !valor)}
                 aria-label={verPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                className="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center text-fg-subtle hover:text-fg"
+                className="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center text-fg-muted hover:text-fg"
               >
                 {verPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>

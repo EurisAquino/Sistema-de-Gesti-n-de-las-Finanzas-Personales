@@ -61,7 +61,7 @@ export function UsuariosPage() {
       header: 'Usuario',
       cell: (u) => (
         <div className="flex items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary">{iniciales(u.nombre)}</span>
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs font-semibold text-fg">{iniciales(u.nombre)}</span>
           <div className="min-w-0">
             <p className="truncate font-medium">{u.nombre}</p>
             <p className="tabular text-xs text-fg-muted">{formatDocumento(u.cedula)}</p>
@@ -74,7 +74,7 @@ export function UsuariosPage() {
       key: 'limite',
       header: 'Límite de egresos',
       align: 'right',
-      cell: (u) => (u.limiteEgresos > 0 ? <span className="tabular">{formatMoneda(u.limiteEgresos)}</span> : <span className="text-fg-subtle">Sin límite</span>),
+      cell: (u) => (u.limiteEgresos > 0 ? <span className="tabular">{formatMoneda(u.limiteEgresos)}</span> : <span className="text-fg-muted">Sin límite</span>),
     },
     { key: 'corte', header: 'Día de corte', align: 'center', cell: (u) => <span className="tabular">{u.diaCorte}</span> },
     {
@@ -84,7 +84,7 @@ export function UsuariosPage() {
         u.cuentaId ? (
           <Badge tone="primary">@{nombreCuenta(u.cuentaId) ?? 'cuenta no disponible'}</Badge>
         ) : (
-          <span className="text-fg-subtle">Sin vincular</span>
+          <span className="text-fg-muted">Sin vincular</span>
         ),
     },
     { key: 'estado', header: 'Estado', cell: (u) => <EstadoBadge activo={u.activo} /> },

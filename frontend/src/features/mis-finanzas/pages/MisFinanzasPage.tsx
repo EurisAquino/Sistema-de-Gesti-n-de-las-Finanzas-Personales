@@ -82,7 +82,7 @@ function ContenidoMisFinanzas({ usuario }: { usuario: Usuario }) {
   }
 
   const columnas: Column<Transaccion>[] = [
-    { key: 'id', header: 'No.', cell: (t) => <span className="tabular text-fg-subtle">#{t.id}</span> },
+    { key: 'id', header: 'No.', cell: (t) => <span className="tabular text-fg-muted">#{t.id}</span> },
     { key: 'fecha', header: 'Fecha', cell: (t) => <span className="tabular whitespace-nowrap">{formatFecha(t.fechaTransaccion)}</span> },
     {
       key: 'concepto',
@@ -94,7 +94,7 @@ function ContenidoMisFinanzas({ usuario }: { usuario: Usuario }) {
             <span className="sr-only">{t.tipo}</span>
           </span>
           <div className="min-w-0">
-            <p className={cn('truncate font-medium', t.estado === 'Anulada' && 'text-fg-subtle line-through')}>{t.concepto}</p>
+            <p className={cn('truncate font-medium', t.estado === 'Anulada' && 'text-fg-muted line-through')}>{t.concepto}</p>
             <p className="truncate text-xs text-fg-muted">{[t.tipoConcepto, t.renglonEgreso].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
@@ -106,7 +106,7 @@ function ContenidoMisFinanzas({ usuario }: { usuario: Usuario }) {
       header: 'Monto',
       align: 'right',
       cell: (t) => (
-        <span className={cn('tabular font-semibold whitespace-nowrap', t.estado === 'Anulada' ? 'text-fg-subtle line-through' : t.tipo === 'Ingreso' ? 'text-income' : 'text-fg')}>
+        <span className={cn('tabular font-semibold whitespace-nowrap', t.estado === 'Anulada' ? 'text-fg-muted line-through' : t.tipo === 'Ingreso' ? 'text-income' : 'text-fg')}>
           {t.tipo === 'Ingreso' ? '+' : '−'}
           {formatMoneda(t.monto)}
         </span>
@@ -152,8 +152,8 @@ function ContenidoMisFinanzas({ usuario }: { usuario: Usuario }) {
 
       <div className="mb-6 grid gap-4 lg:grid-cols-3">
         <LimiteEgresosCard estado={limite.data} loading={limite.isLoading} />
-        <Card className="p-5 lg:col-span-2">
-          <h2 className="text-base font-semibold">Últimos meses</h2>
+        <Card className="p-6 lg:col-span-2">
+          <h2 className="text-lg font-semibold">Últimos meses</h2>
           {resumen.data ? (
             <>
               <p className="text-xs text-fg-muted">

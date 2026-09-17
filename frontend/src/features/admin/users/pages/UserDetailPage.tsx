@@ -99,7 +99,7 @@ export function UserDetailPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader title="Datos de la cuenta" />
-          <dl className="grid gap-4 p-5 sm:grid-cols-2">
+          <dl className="grid gap-4 p-6 sm:grid-cols-2">
             <Dato label="Nombre de usuario" value={cuenta.userName} />
             <Dato label="Correo electrónico" value={cuenta.email} />
             <Dato label="Teléfono" value={cuenta.phone ?? 'No registrado'} />
@@ -113,7 +113,7 @@ export function UserDetailPage() {
         <div className="space-y-6">
           <Card>
             <CardHeader title="Rol" description="Define a qué secciones puede acceder." />
-            <div className="flex gap-2 p-5">
+            <div className="flex gap-2 p-6">
               <Select value={rolSeleccionado} onChange={(e) => setRolElegido(e.target.value as Rol)} aria-label="Rol de la cuenta">
                 {(Object.keys(etiquetaRol) as Rol[]).map((valor) => (
                   <option key={valor} value={valor}>
@@ -129,7 +129,7 @@ export function UserDetailPage() {
 
           <Card>
             <CardHeader title="Acceso" description={esPropia ? 'No puede desactivar su propia cuenta.' : undefined} />
-            <div className="flex flex-col gap-2 p-5">
+            <div className="flex flex-col gap-2 p-6">
               {cuenta.isActive ? (
                 <Button variant="secondary" icon={<ShieldOff className="size-4" />} disabled={esPropia} onClick={() => setDialogo('desactivar')}>
                   Desactivar cuenta
@@ -147,7 +147,7 @@ export function UserDetailPage() {
 
           <Card className="border-expense/30">
             <CardHeader title="Eliminar cuenta" description="Borra la cuenta y su perfil de forma permanente. Prefiera desactivarla para conservar el historial." />
-            <div className="p-5">
+            <div className="p-6">
               <Button variant="danger" icon={<Trash2 className="size-4" />} disabled={esPropia} onClick={() => setDialogo('eliminar')}>
                 Eliminar
               </Button>
