@@ -4,6 +4,7 @@ import type { ConsultaTransacciones, EstadoLimiteEgresos, ResumenTransacciones }
 import { LimiteEgresosCard } from '@/features/transacciones/LimiteEgresosCard'
 import { cn } from '@/shared/lib/cn'
 import { formatFecha, formatMesAnio, formatMesCorto, formatMoneda } from '@/shared/lib/format'
+import { Badge } from '@/shared/ui/Badge'
 import { Card, CardHeader } from '@/shared/ui/Card'
 import { IngresosEgresosChart, RankingBarras } from '@/shared/ui/charts'
 import { EmptyState, Skeleton } from '@/shared/ui/Feedback'
@@ -84,12 +85,20 @@ export function ResumenFinanciero({ resumen, limite, ultimas, enlaceTransaccione
             {ultimas.data?.items.length === 0 && <EmptyState title="Aún no hay transacciones" />}
             {ultimas.data?.items.map((t) => (
               <li key={t.id} className="flex items-center gap-3 py-3">
-                <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full', t.tipo === 'Ingreso' ? 'bg-income-soft text-income' : 'bg-expense-soft text-expense')}>
+                <span
+                  className={cn('flex size-9 shrink-0 items-center justify-center rounded-full', t.tipo === 'Ingreso' ? 'bg-income-soft text-income' : 'bg-expense-soft text-expense')}
+                  title={t.tipo}
+                  aria-hidden
+                >
                   {t.tipo === 'Ingreso' ? <ArrowDownLeft className="size-4" /> : <ArrowUpRight className="size-4" />}
-                  <span className="sr-only">{t.tipo}</span>
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{t.concepto}</p>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <p className="truncate text-sm font-medium">{t.concepto}</p>
+                    <Badge tone={t.tipo === 'Ingreso' ? 'success' : 'danger'} className="shrink-0">
+                      {t.tipo}
+                    </Badge>
+                  </div>
                   <p className="text-xs text-fg-muted">
                     {formatFecha(t.fechaTransaccion)} · {t.tipoPago}
                   </p>

@@ -89,12 +89,20 @@ function ContenidoMisFinanzas({ usuario }: { usuario: Usuario }) {
       header: 'Concepto',
       cell: (t) => (
         <div className="flex items-center gap-3">
-          <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg', t.tipo === 'Ingreso' ? 'bg-income-soft text-income' : 'bg-expense-soft text-expense')} title={t.tipo}>
+          <span
+            className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg', t.tipo === 'Ingreso' ? 'bg-income-soft text-income' : 'bg-expense-soft text-expense')}
+            title={t.tipo}
+            aria-hidden
+          >
             {t.tipo === 'Ingreso' ? <ArrowDownLeft className="size-4" /> : <ArrowUpRight className="size-4" />}
-            <span className="sr-only">{t.tipo}</span>
           </span>
           <div className="min-w-0">
-            <p className={cn('truncate font-medium', t.estado === 'Anulada' && 'text-fg-muted line-through')}>{t.concepto}</p>
+            <div className="flex min-w-0 items-center gap-2">
+              <p className={cn('truncate font-medium', t.estado === 'Anulada' && 'text-fg-muted line-through')}>{t.concepto}</p>
+              <Badge tone={t.tipo === 'Ingreso' ? 'success' : 'danger'} className="shrink-0">
+                {t.tipo}
+              </Badge>
+            </div>
             <p className="truncate text-xs text-fg-muted">{[t.tipoConcepto, t.renglonEgreso].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
