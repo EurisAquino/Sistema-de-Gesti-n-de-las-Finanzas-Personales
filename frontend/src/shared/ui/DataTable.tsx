@@ -33,7 +33,8 @@ const alineacion = { left: 'text-left', right: 'text-right', center: 'text-cente
 
 export function DataTable<T>({ columns, rows, rowKey, loading, empty, onRowClick, sort, onSortChange, footer }: DataTableProps<T>) {
   return (
-    <div className="overflow-x-auto">
+    // relative: los textos sr-only (position: absolute) deben quedar dentro del recorte; si no, ensanchan la página en móvil.
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-border bg-bg/60">
