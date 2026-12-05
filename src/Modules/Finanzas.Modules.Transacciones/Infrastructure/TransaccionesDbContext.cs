@@ -25,6 +25,7 @@ internal sealed class TransaccionConfiguration : IEntityTypeConfiguration<Transa
         builder.Property(x => x.Tipo).IsRequired();
         builder.Property(x => x.FechaTransaccion).IsRequired();
         builder.Property(x => x.FechaRegistro).HasConversion<UtcDateTimeConverter>().IsRequired();
+        builder.Property(x => x.FechaModificacion).HasConversion<UtcDateTimeConverter>();
         builder.Property(x => x.Monto).HasPrecision(18, 2);
         builder.Property(x => x.NumeroTarjeta).HasMaxLength(TarjetaCredito.LongitudEnmascarada);
         builder.Property(x => x.Comentario).HasMaxLength(Transaccion.ComentarioMaxLength);

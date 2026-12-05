@@ -24,7 +24,8 @@ public sealed record TransaccionResponse(
     decimal Monto,
     string? NumeroTarjeta,
     string? Comentario,
-    EstadoTransaccion Estado);
+    EstadoTransaccion Estado,
+    DateTime? FechaModificacion);
 
 /// <summary>Completa las transacciones con los datos descriptivos de los módulos de usuarios y catálogos.</summary>
 internal sealed class TransaccionEnriquecedor(IUsuariosApi usuarios, ICatalogosApi catalogos)
@@ -73,7 +74,8 @@ internal sealed class TransaccionEnriquecedor(IUsuariosApi usuarios, ICatalogosA
         t.Monto,
         t.NumeroTarjeta,
         t.Comentario,
-        t.Estado);
+        t.Estado,
+        t.FechaModificacion);
 
     private static List<int> IdsDistintos(IEnumerable<Transaccion> transacciones, Func<Transaccion, int> selector) =>
         transacciones.Select(selector).Distinct().ToList();

@@ -35,6 +35,9 @@ namespace Finanzas.Modules.Transacciones.Infrastructure.Migrations
                     b.Property<int>("Estado")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<DateTime>("FechaRegistro")
                         .HasColumnType("datetime(6)");
 

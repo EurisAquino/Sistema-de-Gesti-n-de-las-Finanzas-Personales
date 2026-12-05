@@ -21,7 +21,7 @@ src/
     ├── Finanzas.Modules.Identidad/    Autenticación, roles, perfil propio, cuentas de acceso y auditoría
     ├── Finanzas.Modules.Catalogos/    Tipos de egreso/ingreso, renglones, tipos de pago, egresos, ingresos
     ├── Finanzas.Modules.Usuarios/     Usuarios (límite de egresos, día de corte)
-    ├── Finanzas.Modules.Transacciones/ Registro, anulación, consulta por criterios, resumen, límite
+    ├── Finanzas.Modules.Transacciones/ Registro, edición, anulación, consulta por criterios, resumen, límite
     └── Finanzas.Modules.Cortes/       Proceso de corte mensual, simulación, lote, reporte
 tests/
 ├── Finanzas.UnitTests/                Dominio, validadores, reglas y límites entre módulos
@@ -132,7 +132,7 @@ dotnet ef migrations add <Nombre> -c TransaccionesDbContext -p src/Modules/Finan
 | `/api/me/profile` | `GET` perfil propio (el id sale de la sesión, nunca del cliente) | Autenticado |
 | `/api/me/usuarios-financieros` | `GET` usuarios vinculados a la cuenta, usuario activo de la sesión y si falta elegir uno | Autenticado |
 | `/api/me/usuario-financiero` | `GET` usuario financiero con el que opera la sesión · `POST` (`usuarioId`) elegirlo entre los vinculados a la cuenta | Autenticado |
-| `/api/me/transacciones` | `GET` (mismos filtros, paginada y con totales) · `GET /{id}` · `POST` (registrar, sin `usuarioId`) · `PATCH /{id}/anular` · `GET /resumen` · `GET /limite-egresos`, solo datos propios | Autenticado |
+| `/api/me/transacciones` | `GET` (mismos filtros, paginada y con totales) · `GET /{id}` · `POST` (registrar, sin `usuarioId`) · `PUT /{id}` (editar, sin `usuarioId`) · `PATCH /{id}/anular` · `GET /resumen` · `GET /limite-egresos`, solo datos propios | Autenticado |
 | `/api/me/cortes` | `GET` (reporte: desde, hasta) · `GET /{id}` · `GET /proximo` · `GET /simulacion` · `POST` (procesar, sin `usuarioId`) · `DELETE /{id}` (revertir el último), solo cortes propios | Autenticado |
 | `/api/catalogos/{tipos-egreso \| tipos-ingreso \| renglones-egreso \| tipos-pago \| egresos \| ingresos}` | `GET` (buscar, activo, `alcance`=Globales\|Personales, `propietarioCuentaId` y `propietarioUsuarioId` solo Admin) · `GET /{id}` · `POST` · `PUT /{id}` · `PATCH /{id}/estado` | Autenticado, según la propiedad del registro |
 | `/api/admin/users` | `GET` (search, isActive, role) · `GET /{id}` · `POST` · `PUT /{id}` (perfil) · `PATCH /{id}/credentials` · `POST /{id}/reset-password` · `PATCH /{id}/role` · `PATCH /{id}/activate` · `PATCH /{id}/deactivate` · `DELETE /{id}` | Admin |
@@ -142,7 +142,7 @@ Los recursos financieros siguientes (gestión de todos los usuarios) requieren e
 | Recurso | Operaciones |
 |---|---|
 | `/api/usuarios` | `GET` · `GET /{id}` · `POST` · `PUT /{id}` · `PATCH /{id}/estado` · `PATCH /{id}/cuenta` (vincular o desvincular la cuenta de acceso titular; una cuenta puede tener varios usuarios) |
-| `/api/transacciones` | `GET` (consulta por criterios, paginada y con totales) · `GET /{id}` · `POST` · `PATCH /{id}/anular` |
+| `/api/transacciones` | `GET` (consulta por criterios, paginada y con totales) · `GET /{id}` · `POST` · `PUT /{id}` (editar) · `PATCH /{id}/anular` |
 | `/api/transacciones/resumen` | Totales, evolución mensual, egresos por renglón e ingresos por tipo |
 | `/api/transacciones/limite-egresos` | Consumo del límite en el período de una fecha |
 | `/api/cortes` | `GET` (reporte entre fechas / usuario) · `GET /{id}` · `POST` (procesar) · `DELETE /{id}` (revertir el último) |
@@ -154,7 +154,7 @@ Los errores siguen RFC 7807 (`ProblemDetails`) con un `code` estable: `400` vali
 
 - **Identity + cookie**: el login usa `SignInManager` (hash, lockout y security stamp de ASP.NET Core Identity). La sesión es una cookie `HttpOnly`, `SameSite=Strict` y `Secure` fuera de desarrollo. El frontend nunca guarda tokens: envía la cookie con `credentials: 'include'`.
 - **Roles y políticas**: `Admin` y `User`, con las políticas `AdminOnly` y `CanManageUsers` centralizadas en `SharedKernel/Security`. Por defecto todo endpoint exige sesión (fallback policy) y los públicos se marcan explícitamente. `ProtectedRoute` y `AdminRoute` en React solo mejoran la experiencia: la API responde `401`/`403` aunque se fuerce la URL.
-- **User** inicia y cierra sesión, consulta su sesión, su perfil y **su resumen**, **registra y anula sus transacciones**, **procesa, revierte y consulta sus cortes** y **gestiona sus catálogos personales**. **Admin** además gestiona las cuentas, los usuarios financieros, todos los catálogos y los cortes de cualquier usuario (individual o por lote), con reportes generales o por usuario.
+- **User** inicia y cierra sesión, consulta su sesión, su perfil y **su resumen**, **registra, edita y anula sus transacciones**, **procesa, revierte y consulta sus cortes** y **gestiona sus catálogos personales**. **Admin** además gestiona las cuentas, los usuarios financieros, todos los catálogos y los cortes de cualquier usuario (individual o por lote), con reportes generales o por usuario.
 - **Catálogos globales y personales**: cada registro guarda `PropietarioCuentaId` (null = global), `PropietarioUsuarioId` (usuario financiero dueño) y `CreadoPorCuentaId`.
   - Los globales (sembrados o creados por un administrador) los ven todos y solo los modifica un administrador; un usuario recibe `403 catalogos.solo_lectura`.
   - Los personales pertenecen al **usuario financiero** con el que se creó la sesión, no a la cuenta: solo los ve ese usuario, y para los demás (aunque compartan la cuenta) responden `404`. El administrador los ve y edita todos, filtra por usuario o cuenta propietaria y ve quién creó cada uno.
@@ -163,7 +163,7 @@ Los errores siguen RFC 7807 (`ProblemDetails`) con un `code` estable: `400` vali
 - **Cortes individuales**: procesar o revertir el corte de un usuario solo cierra o reabre su propio período. Cada corte registra quién lo procesó (`ProcesadoPor`), visible en el reporte del administrador. Las operaciones propias delegan en los mismos casos de uso administrativos, así que aplican las mismas reglas: período cerrado, conceptos y tipos de pago activos, tarjeta enmascarada y aviso de límite.
 - **Vínculo cuenta ↔ usuarios financieros**: un administrador asigna la cuenta titular de cada usuario financiero (`usr_usuarios.CuentaId`). Una cuenta puede ser titular de **varios** usuarios financieros (relación 1:N). La acción se audita como `USER_FINANCE_LINK_CHANGED`.
 - **Usuario de la sesión**: si la cuenta tiene un único usuario vinculado, la sesión opera con él. Si tiene varios, tras iniciar sesión el frontend muestra la pantalla de selección y la elección (`POST /api/me/usuario-financiero`) se guarda como claim en la cookie de sesión; se conserva al revalidar el security stamp y se pierde al cerrar sesión. La API vuelve a comprobar en cada solicitud que ese usuario siga vinculado a la cuenta; mientras no haya uno elegido, los datos propios responden `409` con el código `usuarios.seleccion_requerida`. El usuario puede cambiar de usuario sin cerrar sesión desde la cabecera.
-- **Datos propios**: los endpoints `/api/me/...` resuelven el usuario financiero desde la sesión: ignoran cualquier `usuarioId` en la consulta y lo rechazan (`400`) en el cuerpo del registro. Consultar o anular una transacción o un corte de otro usuario (aunque comparta la cuenta) responde `404`, igual que uno inexistente. Sin vínculo, responden `404` con el código `usuarios.cuenta_sin_vincular`.
+- **Datos propios**: los endpoints `/api/me/...` resuelven el usuario financiero desde la sesión: ignoran cualquier `usuarioId` en la consulta y lo rechazan (`400`) en el cuerpo del registro. Consultar, editar o anular una transacción o un corte de otro usuario (aunque comparta la cuenta) responde `404`, igual que uno inexistente. Sin vínculo, responden `404` con el código `usuarios.cuenta_sin_vincular`.
 - **Identidad separada del perfil**: `AspNetUsers` (credenciales, lockout, `IsActive`) y `idn_user_profiles` (nombre, teléfono, fechas) en relación 1:1.
 - **CSRF**: toda solicitud que modifica estado debe traer la cabecera `X-XSRF-TOKEN` obtenida de `GET /api/auth/csrf`. El token se renueva al iniciar o cerrar sesión.
 - **Protección de credenciales**: respuesta genérica en login fallido (no revela si la cuenta existe, está bloqueada o desactivada), bloqueo tras 5 intentos, rate limiting por IP en `/login` y DTO específicos por operación que rechazan campos desconocidos (overposting).
@@ -179,14 +179,15 @@ Los errores siguen RFC 7807 (`ProblemDetails`) con un `code` estable: `400` vali
 - **Documento del usuario**: una persona física usa cédula (11 dígitos) y una jurídica usa RNC (9 dígitos). Se aceptan guiones y se guarda solo con dígitos.
 - **Fecha de corte del usuario**: es el día del mes (1-31) en que cierra su período. Si el mes es más corto, se usa su último día. El período de un mes va desde el día siguiente al corte anterior hasta el corte de ese mes (`PeriodoCorte`).
 - **Límite de egresos**: se evalúa sobre el período de corte que contiene la fecha de la transacción. Al registrar un egreso, la API devuelve el estado del límite: `Normal`, `Alerta` (≥ 80 %) o `Excedido`. El formulario también anticipa la advertencia antes de guardar. Un límite de `0` significa sin límite.
-- **Transacciones**: no se editan ni eliminan, se **anulan** para conservar la trazabilidad. Las anuladas no cuentan en totales, límites ni cortes. No se permiten fechas futuras.
+- **Transacciones**: no se eliminan, se **anulan** para conservar la trazabilidad. Las anuladas no cuentan en totales, límites ni cortes. No se permiten fechas futuras.
+- **Edición de transacciones** (`PUT`): solo las **activas**, con las mismas validaciones del registro. Se puede cambiar tipo, concepto, tipo de pago, fecha, monto, tarjeta y comentario; el usuario, el número y la fecha de registro no cambian, y se guarda la fecha de la última modificación (`FechaModificacion`). Tanto la fecha original como la nueva deben estar en un período abierto. Se conserva un concepto o tipo de pago que se desactivó después del registro, pero uno nuevo debe estar activo. Para la tarjeta se envía el número completo (se enmascara), el enmascarado actual (se conserva) o nada (se quita). Totales, balance, resumen, límite y consultas por período se calculan sobre las transacciones, así que reflejan el cambio de inmediato.
 - **No. de tarjeta**: se valida (longitud y dígito de Luhn), pero solo se guarda **enmascarado** (`**** **** **** 1234`), siguiendo PCI DSS.
 - **Corte mensual**:
   - El período debe haber llegado a su fecha de corte.
   - Los cortes se procesan en orden y sin duplicados.
   - El balance inicial es el balance del corte anterior o, en el primer corte, el neto de todo el historial previo.
   - Balance al corte = balance inicial + ingresos − egresos.
-  - Tras el corte, no se pueden registrar ni anular transacciones con fecha igual o anterior. Para corregir, se revierte el último corte.
+  - Tras el corte, no se pueden registrar, editar ni anular transacciones con fecha igual o anterior. Para corregir, se revierte el último corte.
 - **Gráficos**: ingresos y egresos usan verde azulado y naranja (validados para daltonismo) en lugar de verde y rojo. Los tooltips y leyendas usan texto, y el tipo de transacción siempre lleva ícono y etiqueta.
 
 ## Nota sobre Windows Smart App Control
