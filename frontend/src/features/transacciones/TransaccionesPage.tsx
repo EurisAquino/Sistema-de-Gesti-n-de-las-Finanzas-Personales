@@ -160,14 +160,16 @@ export function TransaccionesPage() {
         <div className="flex items-center gap-3">
           <span
             className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg', t.tipo === 'Ingreso' ? 'bg-income-soft text-income' : 'bg-expense-soft text-expense')}
-            title={t.tipo}
+            aria-hidden="true"
           >
             {t.tipo === 'Ingreso' ? <ArrowDownLeft className="size-4" /> : <ArrowUpRight className="size-4" />}
-            <span className="sr-only">{t.tipo}</span>
           </span>
           <div className="min-w-0">
             <p className={cn('truncate font-medium', t.estado === 'Anulada' && 'text-fg-muted line-through')}>{t.concepto}</p>
-            <p className="truncate text-xs text-fg-muted">{[t.tipoConcepto, t.renglonEgreso].filter(Boolean).join(' · ')}</p>
+            <div className="flex items-baseline gap-2 text-xs">
+              <span className="shrink-0 font-medium text-fg">{t.tipo}</span>
+              <p className="truncate text-fg-muted">{[t.tipoConcepto, t.renglonEgreso].filter(Boolean).join(' · ')}</p>
+            </div>
           </div>
         </div>
       ),

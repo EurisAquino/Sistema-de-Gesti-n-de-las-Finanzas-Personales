@@ -84,15 +84,15 @@ export function ResumenFinanciero({ resumen, limite, ultimas, enlaceTransaccione
             {ultimas.data?.items.length === 0 && <EmptyState title="Aún no hay transacciones" />}
             {ultimas.data?.items.map((t) => (
               <li key={t.id} className="flex items-center gap-3 py-3">
-                <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full', t.tipo === 'Ingreso' ? 'bg-income-soft text-income' : 'bg-expense-soft text-expense')}>
+                <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full', t.tipo === 'Ingreso' ? 'bg-income-soft text-income' : 'bg-expense-soft text-expense')} aria-hidden="true">
                   {t.tipo === 'Ingreso' ? <ArrowDownLeft className="size-4" /> : <ArrowUpRight className="size-4" />}
-                  <span className="sr-only">{t.tipo}</span>
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{t.concepto}</p>
-                  <p className="text-xs text-fg-muted">
-                    {formatFecha(t.fechaTransaccion)} · {t.tipoPago}
-                  </p>
+                  <div className="flex flex-wrap items-baseline gap-x-2 text-xs">
+                    <span className="font-medium text-fg">{t.tipo}</span>
+                    <p className="text-fg-muted">{formatFecha(t.fechaTransaccion)} · {t.tipoPago}</p>
+                  </div>
                 </div>
                 <span className={cn('tabular text-sm font-semibold', t.tipo === 'Ingreso' && 'text-income')}>
                   {t.tipo === 'Ingreso' ? '+' : '−'}
