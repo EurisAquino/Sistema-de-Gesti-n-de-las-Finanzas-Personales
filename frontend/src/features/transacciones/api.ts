@@ -25,6 +25,8 @@ export interface Transaccion {
   numeroTarjeta: string | null
   comentario: string | null
   estado: EstadoTransaccion
+  /** Última edición (UTC); null si nunca se editó. */
+  fechaModificacion: string | null
 }
 
 export interface EstadoLimiteEgresos {
@@ -52,6 +54,15 @@ export interface TransaccionRegistrada {
   transaccion: Transaccion
   estadoLimite: EstadoLimiteEgresos | null
 }
+
+/**
+ * Datos editables: el usuario propietario no cambia. `numeroTarjeta` admite el número completo (se enmascara),
+ * el enmascarado ya registrado (se conserva) o null (se quita).
+ */
+export type ActualizarTransaccion = Omit<RegistrarTransaccion, 'usuarioId'>
+
+/** Mismo formato que el registro: la transacción editada y, si es egreso, el estado del límite. */
+export type TransaccionActualizada = TransaccionRegistrada
 
 export type FiltroTransacciones = {
   usuarioId?: number
@@ -148,6 +159,15 @@ export function useRegistrarTransaccion() {
   return useMutation({
     mutationFn: (datos: RegistrarTransaccion) => http.post<TransaccionRegistrada>('/transacciones', datos),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: transaccionKeys.all }),
+  })
+}
+
+/** Editar cambia totales, resumen, límite y cortes simulados: se invalidan las consultas de ambas vistas. */
+export function useActualizarTransaccion() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, datos }: { id: number; datos: ActualizarTransaccion }) => http.put<TransaccionActualizada>(`/transacciones/${id}`, datos),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: transaccionKeys.all }), queryClient.invalidateQueries({ queryKey: ['mis-finanzas'] })]),
   })
 }
 

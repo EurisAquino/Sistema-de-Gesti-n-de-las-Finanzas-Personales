@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDownLeft, ArrowUpRight, Ban, FileSpreadsheet, Plus, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Ban, FileSpreadsheet, Pencil, Plus, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { toast } from 'sonner'
 import { useCatalogo } from '@/features/catalogos/api'
 import { useEgresos } from '@/features/egresos/api'
@@ -28,6 +28,7 @@ import {
   type TipoTransaccion,
   type Transaccion,
 } from './api'
+import { AyudaRegistro } from './AyudaRegistro'
 import { DetalleTransaccion } from './DetalleTransaccion'
 import { TransaccionForm } from './TransaccionForm'
 
@@ -43,6 +44,7 @@ export function TransaccionesPage() {
   const [orden, setOrden] = useState<SortState>({ key: 'fecha', descending: true })
   const [masFiltros, setMasFiltros] = useState(false)
   const [registrando, setRegistrando] = useState(false)
+  const [editando, setEditando] = useState<Transaccion>()
   const [detalle, setDetalle] = useState<Transaccion>()
   const [porAnular, setPorAnular] = useState<Transaccion>()
   const [exportando, setExportando] = useState(false)
@@ -207,15 +209,26 @@ export function TransaccionesPage() {
       align: 'right',
       cell: (t) =>
         t.estado === 'Activa' && (
-          <IconButton
-            label={`Anular transacción ${t.id}`}
-            onClick={(event) => {
-              event.stopPropagation()
-              setPorAnular(t)
-            }}
-          >
-            <Ban className="size-4" />
-          </IconButton>
+          <div className="flex justify-end gap-1">
+            <IconButton
+              label={`Editar transacción ${t.id}`}
+              onClick={(event) => {
+                event.stopPropagation()
+                setEditando(t)
+              }}
+            >
+              <Pencil className="size-4" />
+            </IconButton>
+            <IconButton
+              label={`Anular transacción ${t.id}`}
+              onClick={(event) => {
+                event.stopPropagation()
+                setPorAnular(t)
+              }}
+            >
+              <Ban className="size-4" />
+            </IconButton>
+          </div>
         ),
     },
   ]
@@ -224,7 +237,8 @@ export function TransaccionesPage() {
     <>
       <PageHeader
         title="Transacciones"
-        description="Registro y consulta por criterios de ingresos y egresos."
+        description="Registro, edición y consulta por criterios de ingresos y egresos."
+        actionsHint={<AyudaRegistro />}
         actions={
           <>
             <Button variant="secondary" icon={<FileSpreadsheet className="size-4" />} onClick={exportar} loading={exportando} disabled={!data?.totalRegistros}>
@@ -392,7 +406,17 @@ export function TransaccionesPage() {
       </Card>
 
       {registrando && <TransaccionForm onClose={() => setRegistrando(false)} />}
-      {detalle && <DetalleTransaccion transaccion={detalle} onClose={() => setDetalle(undefined)} />}
+      {editando && <TransaccionForm transaccion={editando} onClose={() => setEditando(undefined)} />}
+      {detalle && (
+        <DetalleTransaccion
+          transaccion={detalle}
+          onClose={() => setDetalle(undefined)}
+          onEditar={(t) => {
+            setDetalle(undefined)
+            setEditando(t)
+          }}
+        />
+      )}
       <ConfirmDialog
         open={Boolean(porAnular)}
         title="Anular transacción"

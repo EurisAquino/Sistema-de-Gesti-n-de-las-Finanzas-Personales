@@ -2,14 +2,27 @@ import type { ReactNode } from 'react'
 import { AlertTriangle, Info, Inbox } from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
 
-export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
+interface PageHeaderProps {
+  title: string
+  description?: ReactNode
+  actions?: ReactNode
+  /** Instrucción breve que se muestra justo debajo de las acciones. */
+  actionsHint?: ReactNode
+}
+
+export function PageHeader({ title, description, actions, actionsHint }: PageHeaderProps) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-3xl font-semibold text-fg sm:text-4xl">{title}</h1>
+      <div className="min-w-0">
+        <h1 className="text-3xl font-semibold [overflow-wrap:anywhere] text-fg sm:text-4xl">{title}</h1>
         {description && <p className="mt-2 text-base font-light text-fg sm:text-lg">{description}</p>}
       </div>
-      {actions && <div className="no-print flex flex-wrap items-center gap-3">{actions}</div>}
+      {actions && (
+        <div className="no-print flex max-w-full flex-col gap-2 sm:items-end">
+          <div className="flex flex-wrap items-center gap-3">{actions}</div>
+          {actionsHint && <p className="max-w-sm text-xs text-fg-muted sm:text-right">{actionsHint}</p>}
+        </div>
+      )}
     </div>
   )
 }

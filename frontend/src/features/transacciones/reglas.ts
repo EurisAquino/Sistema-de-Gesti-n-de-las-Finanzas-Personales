@@ -1,5 +1,5 @@
 import { formatMoneda } from '@/shared/lib/format'
-import type { EstadoLimiteEgresos, NivelLimite } from './api'
+import type { EstadoLimiteEgresos, NivelLimite, Transaccion } from './api'
 
 export const PORCENTAJE_ALERTA = 80
 
@@ -26,16 +26,31 @@ export function describirLimite(estado: Pick<EstadoLimiteEgresos, 'nivel' | 'dis
   }
 }
 
-/** Anticipa cómo quedaría el límite si se registra un nuevo egreso, antes de enviarlo al servidor. */
-export function proyectarLimite(estado: EstadoLimiteEgresos, montoNuevo: number) {
+/**
+ * Anticipa cómo quedaría el límite si se guarda el egreso, antes de enviarlo al servidor.
+ * Al editar, `montoYaContado` es lo que la versión actual del egreso ya suma en ese período (se reemplaza, no se acumula).
+ */
+export function proyectarLimite(estado: EstadoLimiteEgresos, montoNuevo: number, montoYaContado = 0) {
   if (estado.limite <= 0) return { ...estado, nivel: 'SinLimite' as NivelLimite }
 
-  const totalEgresos = estado.totalEgresos + (Number.isFinite(montoNuevo) && montoNuevo > 0 ? montoNuevo : 0)
+  const totalEgresos = estado.totalEgresos - montoYaContado + (Number.isFinite(montoNuevo) && montoNuevo > 0 ? montoNuevo : 0)
   const porcentajeUtilizado = (totalEgresos / estado.limite) * 100
   const nivel: NivelLimite = totalEgresos > estado.limite ? 'Excedido' : porcentajeUtilizado >= PORCENTAJE_ALERTA ? 'Alerta' : 'Normal'
 
   return { ...estado, totalEgresos, porcentajeUtilizado, disponible: estado.limite - totalEgresos, nivel }
 }
+
+/** Monto que una transacción ya aporta al consumo del límite del período consultado: solo los egresos activos dentro de ese período. */
+export function montoContadoEnLimite(
+  transaccion: Pick<Transaccion, 'tipo' | 'estado' | 'monto' | 'fechaTransaccion'> | undefined,
+  estado: Pick<EstadoLimiteEgresos, 'periodoDesde' | 'periodoHasta'>,
+): number {
+  if (!transaccion || transaccion.tipo !== 'Egreso' || transaccion.estado !== 'Activa') return 0
+  return transaccion.fechaTransaccion >= estado.periodoDesde && transaccion.fechaTransaccion <= estado.periodoHasta ? transaccion.monto : 0
+}
+
+/** Formato con el que la API guarda la tarjeta (solo últimos 4 dígitos). */
+export const tarjetaEnmascarada = (numero: string) => /^\*{4} \*{4} \*{4} \d{4}$/.test(numero.trim())
 
 /** Validación de número de tarjeta (longitud 13-19 y dígito verificador de Luhn), igual que en la API. */
 export function tarjetaValida(numero: string): boolean {

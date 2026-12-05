@@ -2,11 +2,13 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { authKeys } from '@/features/auth/api/auth.api'
 import type { Corte, FiltroReporteCortes, ProximoCorte, ReporteCortes } from '@/features/cortes/api'
 import type {
+  ActualizarTransaccion,
   ConsultaTransacciones,
   EstadoLimiteEgresos,
   FiltroTransacciones,
   RegistrarTransaccion,
   ResumenTransacciones,
+  TransaccionActualizada,
   TransaccionRegistrada,
 } from '@/features/transacciones/api'
 import type { Usuario } from '@/features/usuarios/api'
@@ -101,6 +103,14 @@ export function useRegistrarMiTransaccion() {
   return useMutation({
     mutationFn: (datos: RegistrarMiTransaccion) => http.post<TransaccionRegistrada>('/me/transacciones', datos),
     onSuccess: invalidar,
+  })
+}
+
+export function useActualizarMiTransaccion() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, datos }: { id: number; datos: ActualizarTransaccion }) => http.put<TransaccionActualizada>(`/me/transacciones/${id}`, datos),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: misFinanzasKeys.all }), queryClient.invalidateQueries({ queryKey: ['transacciones'] })]),
   })
 }
 
