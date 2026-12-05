@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { ArrowDownLeft, ArrowUpRight, Ban, Plus, RotateCcw } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Ban, Pencil, Plus, RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
+import { AyudaRegistro } from '@/features/transacciones/AyudaRegistro'
 import { DetalleTransaccion } from '@/features/transacciones/DetalleTransaccion'
 import { LimiteEgresosCard } from '@/features/transacciones/LimiteEgresosCard'
 import { TransaccionForm } from '@/features/transacciones/TransaccionForm'
@@ -58,6 +59,7 @@ function ContenidoMisFinanzas({ usuario }: { usuario: Usuario }) {
   const [pagina, setPagina] = useState(1)
   const [detalle, setDetalle] = useState<Transaccion>()
   const [registrando, setRegistrando] = useState(false)
+  const [editando, setEditando] = useState<Transaccion>()
   const [porAnular, setPorAnular] = useState<Transaccion>()
   const filtrosDiferidos = useDebouncedValue(filtros, 350)
   const { data, isLoading, isFetching, error } = useMisTransacciones({ ...filtrosDiferidos, pagina, tamanoPagina: TAMANO_PAGINA })
@@ -127,15 +129,29 @@ function ContenidoMisFinanzas({ usuario }: { usuario: Usuario }) {
       align: 'right',
       cell: (t) =>
         t.estado === 'Activa' && (
-          <IconButton
-            label={`Anular transacción ${t.id}`}
-            onClick={(event) => {
-              event.stopPropagation()
-              setPorAnular(t)
-            }}
-          >
-            <Ban className="size-4" />
-          </IconButton>
+          <div className="flex justify-end gap-1">
+            {/* Un usuario financiero inactivo puede anular, pero no registrar ni editar (la API lo rechaza). */}
+            {usuario.activo && (
+              <IconButton
+                label={`Editar transacción ${t.id}`}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  setEditando(t)
+                }}
+              >
+                <Pencil className="size-4" />
+              </IconButton>
+            )}
+            <IconButton
+              label={`Anular transacción ${t.id}`}
+              onClick={(event) => {
+                event.stopPropagation()
+                setPorAnular(t)
+              }}
+            >
+              <Ban className="size-4" />
+            </IconButton>
+          </div>
         ),
     },
   ]
@@ -145,6 +161,7 @@ function ContenidoMisFinanzas({ usuario }: { usuario: Usuario }) {
       <PageHeader
         title="Mis finanzas"
         description={`${usuario.nombre} · día de corte ${usuario.diaCorte}.`}
+        actionsHint={usuario.activo ? <AyudaRegistro /> : undefined}
         actions={
           <Button icon={<Plus className="size-4" />} onClick={() => setRegistrando(true)} disabled={!usuario.activo} title={usuario.activo ? undefined : 'Su usuario financiero está inactivo.'}>
             Registrar transacción
@@ -154,11 +171,11 @@ function ContenidoMisFinanzas({ usuario }: { usuario: Usuario }) {
 
       {!usuario.activo && (
         <div className="mb-4">
-          <Alert tone="warning">Su usuario financiero está inactivo: puede consultar su historial, pero no registrar transacciones nuevas.</Alert>
+          <Alert tone="warning">Su usuario financiero está inactivo: puede consultar su historial, pero no registrar ni editar transacciones.</Alert>
         </div>
       )}
 
-      <div className="mb-6 grid gap-4 lg:grid-cols-3">
+      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <LimiteEgresosCard estado={limite.data} loading={limite.isLoading} />
         <Card className="p-6 lg:col-span-2">
           <h2 className="text-lg font-semibold">Últimos meses</h2>
@@ -231,7 +248,21 @@ function ContenidoMisFinanzas({ usuario }: { usuario: Usuario }) {
       </Card>
 
       {registrando && <TransaccionForm usuarioPropio={usuario} onClose={() => setRegistrando(false)} />}
-      {detalle && <DetalleTransaccion transaccion={detalle} onClose={() => setDetalle(undefined)} />}
+      {editando && <TransaccionForm usuarioPropio={usuario} transaccion={editando} onClose={() => setEditando(undefined)} />}
+      {detalle && (
+        <DetalleTransaccion
+          transaccion={detalle}
+          onClose={() => setDetalle(undefined)}
+          onEditar={
+            usuario.activo
+              ? (t) => {
+                  setDetalle(undefined)
+                  setEditando(t)
+                }
+              : undefined
+          }
+        />
+      )}
       <ConfirmDialog
         open={Boolean(porAnular)}
         title="Anular transacción"

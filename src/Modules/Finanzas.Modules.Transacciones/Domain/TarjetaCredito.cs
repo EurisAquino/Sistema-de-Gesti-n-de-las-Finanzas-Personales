@@ -9,6 +9,7 @@ internal static class TarjetaCredito
     public const int LongitudMinima = 13;
     public const int LongitudMaxima = 19;
     public const int LongitudEnmascarada = 19;
+    private const string PrefijoEnmascarado = "**** **** **** ";
 
     public static bool EsValida(string? numero)
     {
@@ -21,6 +22,12 @@ internal static class TarjetaCredito
         return digitos.Length is >= LongitudMinima and <= LongitudMaxima && CumpleLuhn(digitos);
     }
 
+    /// <summary>Indica si el valor tiene el formato enmascarado que se persiste (<c>**** **** **** 1234</c>).</summary>
+    public static bool EsEnmascarada(string? numero) =>
+        numero?.Trim() is { Length: LongitudEnmascarada } valor &&
+        valor.StartsWith(PrefijoEnmascarado, StringComparison.Ordinal) &&
+        valor[PrefijoEnmascarado.Length..].All(char.IsAsciiDigit);
+
     public static string Enmascarar(string numero)
     {
         if (!EsValida(numero))
@@ -28,7 +35,7 @@ internal static class TarjetaCredito
             throw new ArgumentException("El número de tarjeta no es válido.", nameof(numero));
         }
 
-        return $"**** **** **** {Normalizar(numero)[^4..]}";
+        return $"{PrefijoEnmascarado}{Normalizar(numero)[^4..]}";
     }
 
     private static string Normalizar(string numero) => string.Concat(numero.Where(char.IsAsciiDigit));

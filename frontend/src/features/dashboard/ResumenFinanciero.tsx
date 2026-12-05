@@ -29,8 +29,9 @@ export function ResumenFinanciero({ resumen, limite, ultimas, enlaceTransaccione
   const cargando = resumen.isLoading
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="min-w-0 space-y-4">
+      {/* grid-cols-1 (minmax(0, 1fr)) evita que en móvil la grilla crezca al ancho de su contenido y desborde la página. */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Ingresos del mes"
           value={formatMoneda(mesActual?.ingresos ?? 0)}
@@ -51,8 +52,8 @@ export function ResumenFinanciero({ resumen, limite, ultimas, enlaceTransaccione
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Card className="min-w-0 lg:col-span-2">
           <CardHeader title="Ingresos vs. egresos" description="Totales mensuales de transacciones activas." />
           <div className="p-3">
             {cargando ? <Skeleton className="m-2 h-64" /> : <IngresosEgresosChart datos={(datos?.porMes ?? []).map((m) => ({ etiqueta: formatMesCorto(m.anio, m.mes), ingresos: m.ingresos, egresos: m.egresos }))} />}
@@ -61,7 +62,7 @@ export function ResumenFinanciero({ resumen, limite, ultimas, enlaceTransaccione
         <LimiteEgresosCard estado={limite.data} loading={limite.isLoading} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader title="Egresos por renglón" description="Distribución en los últimos 6 meses." />
           <div className="p-6">
@@ -93,17 +94,18 @@ export function ResumenFinanciero({ resumen, limite, ultimas, enlaceTransaccione
                   {t.tipo === 'Ingreso' ? <ArrowDownLeft className="size-4" /> : <ArrowUpRight className="size-4" />}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <p className="truncate text-sm font-medium">{t.concepto}</p>
+                  {/* En pantallas angostas la etiqueta pasa a la línea siguiente en lugar de recortar el concepto. */}
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <p className="max-w-full truncate text-sm font-medium">{t.concepto}</p>
                     <Badge tone={t.tipo === 'Ingreso' ? 'success' : 'danger'} className="shrink-0">
                       {t.tipo}
                     </Badge>
                   </div>
-                  <p className="text-xs text-fg-muted">
+                  <p className="truncate text-xs text-fg-muted">
                     {formatFecha(t.fechaTransaccion)} · {t.tipoPago}
                   </p>
                 </div>
-                <span className={cn('tabular text-sm font-semibold', t.tipo === 'Ingreso' && 'text-income')}>
+                <span className={cn('tabular shrink-0 text-sm font-semibold whitespace-nowrap', t.tipo === 'Ingreso' && 'text-income')}>
                   {t.tipo === 'Ingreso' ? '+' : '−'}
                   {formatMoneda(t.monto)}
                 </span>

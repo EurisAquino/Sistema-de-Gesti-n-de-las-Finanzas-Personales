@@ -56,25 +56,31 @@ internal sealed class RegistrarTransaccionValidator : DatosTransaccionValidator<
 internal abstract class DatosTransaccionValidator<T> : AbstractValidator<T>
     where T : IDatosTransaccion
 {
-    protected DatosTransaccionValidator(TimeProvider clock)
+    /// <param name="admiteTarjetaEnmascarada">
+    /// En la edición se acepta el número enmascarado ya registrado (<c>**** **** **** 1234</c>) para conservarlo.
+    /// </param>
+    protected DatosTransaccionValidator(TimeProvider clock, bool admiteTarjetaEnmascarada = false)
     {
         RuleLevelCascadeMode = CascadeMode.Stop;
 
-        RuleFor(x => x.Tipo).IsInEnum().WithMessage("El tipo de transacción debe ser Ingreso o Egreso.");
+        RuleFor(x => x.Tipo).IsInEnum().WithMessage("Indique si el movimiento es un Ingreso o un Egreso.");
         RuleFor(x => x.ConceptoId).GreaterThan(0)
-            .WithMessage(x => x.Tipo == TipoTransaccion.Ingreso ? "Seleccione el ingreso." : "Seleccione el gasto.");
-        RuleFor(x => x.TipoPagoId).GreaterThan(0).WithMessage("Seleccione el tipo de pago.");
+            .WithMessage(x => x.Tipo == TipoTransaccion.Ingreso
+                ? "Seleccione la categoría del ingreso (por ejemplo, Salario)."
+                : "Seleccione la categoría del gasto (por ejemplo, Supermercado).");
+        RuleFor(x => x.TipoPagoId).GreaterThan(0).WithMessage("Seleccione el tipo de pago (por ejemplo, Efectivo o Tarjeta).");
 
         RuleFor(x => x.FechaTransaccion)
-            .NotEmpty().WithMessage("La fecha de la transacción es obligatoria.")
-            .Must(fecha => fecha <= clock.Hoy()).WithMessage("La fecha de la transacción no puede ser futura.");
+            .NotEmpty().WithMessage("Indique la fecha en que ocurrió el movimiento.")
+            .Must(fecha => fecha <= clock.Hoy()).WithMessage("La fecha no puede ser posterior a hoy.");
 
         RuleFor(x => x.Monto)
             .GreaterThan(0).WithMessage("El monto debe ser mayor que cero.")
-            .PrecisionScale(18, 2, ignoreTrailingZeros: true).WithMessage("El monto admite hasta 2 decimales.");
+            .PrecisionScale(18, 2, ignoreTrailingZeros: true).WithMessage("El monto admite como máximo 2 decimales (centavos).");
 
         RuleFor(x => x.NumeroTarjeta)
-            .Must(TarjetaCredito.EsValida).WithMessage("El número de tarjeta no es válido.")
+            .Must(numero => TarjetaCredito.EsValida(numero) || (admiteTarjetaEnmascarada && TarjetaCredito.EsEnmascarada(numero)))
+            .WithMessage("El número de tarjeta no es válido: revise que tenga entre 13 y 19 dígitos y que esté bien escrito.")
             .When(x => !string.IsNullOrWhiteSpace(x.NumeroTarjeta));
 
         RuleFor(x => x.Comentario)

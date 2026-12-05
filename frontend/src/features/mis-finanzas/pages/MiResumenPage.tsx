@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { ResumenFinanciero } from '@/features/dashboard/ResumenFinanciero'
+import { AyudaRegistro } from '@/features/transacciones/AyudaRegistro'
 import { TransaccionForm } from '@/features/transacciones/TransaccionForm'
 import { mensajeDeError } from '@/shared/api/httpClient'
 import { Button } from '@/shared/ui/Button'
@@ -31,6 +32,7 @@ export function MiResumenPage() {
       <PageHeader
         title={`Hola, ${usuario.nombre.split(' ')[0]}`}
         description="Resumen de sus últimos 6 meses."
+        actionsHint={usuario.activo ? <AyudaRegistro conEdicion={false} /> : undefined}
         actions={
           <Button icon={<Plus className="size-4" />} onClick={() => setRegistrando(true)} disabled={!usuario.activo}>
             Registrar transacción

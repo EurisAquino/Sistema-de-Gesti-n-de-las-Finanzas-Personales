@@ -13,12 +13,14 @@ interface FieldProps {
   error?: string
   hint?: ReactNode
   required?: boolean
+  /** Marca el campo como "(opcional)" para distinguirlo de los obligatorios (*). */
+  optional?: boolean
   className?: string
   children: (props: { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }) => ReactNode
 }
 
 /** Asocia etiqueta, ayuda y error al control de forma accesible. */
-export function Field({ label, error, hint, required, className, children }: FieldProps) {
+export function Field({ label, error, hint, required, optional, className, children }: FieldProps) {
   const id = useId()
   const descripcionId = error || hint ? `${id}-desc` : undefined
 
@@ -26,7 +28,13 @@ export function Field({ label, error, hint, required, className, children }: Fie
     <div className={cn('flex flex-col gap-1.5', className)}>
       <label htmlFor={id} className="text-sm font-semibold text-fg">
         {label}
-        {required && <span className="ml-0.5 text-expense">*</span>}
+        {required && (
+          <span className="ml-0.5 text-expense" aria-hidden>
+            *
+          </span>
+        )}
+        {required && <span className="sr-only"> (obligatorio)</span>}
+        {optional && <span className="ml-1 font-normal text-fg-muted">(opcional)</span>}
       </label>
       {children({ id, 'aria-invalid': Boolean(error), 'aria-describedby': descripcionId })}
       {(error || hint) && (

@@ -22,6 +22,16 @@ public sealed class TarjetaCreditoTests
     public void Enmascarar_conserva_solo_los_ultimos_cuatro_digitos() =>
         TarjetaCredito.Enmascarar("4111-1111-1111-1111").Should().Be("**** **** **** 1111");
 
+    [Theory]
+    [InlineData("**** **** **** 1111", true)]
+    [InlineData(" **** **** **** 0004 ", true)]
+    [InlineData("**** **** **** 11a1", false)]
+    [InlineData("****************1111", false)]
+    [InlineData("4111 1111 1111 1111", false)]
+    [InlineData(null, false)]
+    public void EsEnmascarada_reconoce_el_formato_persistido(string? numero, bool esperado) =>
+        TarjetaCredito.EsEnmascarada(numero).Should().Be(esperado);
+
     [Fact]
     public void Enmascarar_rechaza_un_numero_invalido()
     {
@@ -68,6 +78,65 @@ public sealed class TransaccionTests
         segundoIntento.IsSuccess.Should().BeFalse();
         segundoIntento.Error!.Code.Should().Be("transacciones.ya_anulada");
     }
+
+    [Fact]
+    public void Editar_cambia_los_datos_y_conserva_usuario_estado_y_fecha_de_registro()
+    {
+        var transaccion = Transaccion.Registrar(TipoTransaccion.Egreso, 7, 1, 1, new DateOnly(2026, 8, 1), 100m, null, "Original", FechaRegistro);
+        var fechaModificacion = FechaRegistro.AddDays(3);
+
+        var resultado = transaccion.Editar(TipoTransaccion.Ingreso, 4, 2, new DateOnly(2026, 8, 5), 250.75m, null, "  Corregida  ", fechaModificacion);
+
+        resultado.IsSuccess.Should().BeTrue();
+        transaccion.Should().BeEquivalentTo(new
+        {
+            Tipo = TipoTransaccion.Ingreso,
+            UsuarioId = 7,
+            ConceptoId = 4,
+            TipoPagoId = 2,
+            FechaTransaccion = new DateOnly(2026, 8, 5),
+            Monto = 250.75m,
+            Comentario = "Corregida",
+            Estado = EstadoTransaccion.Activa,
+            FechaRegistro,
+            FechaModificacion = (DateTime?)fechaModificacion
+        });
+    }
+
+    [Fact]
+    public void Editar_conserva_la_tarjeta_enmascarada_reemplaza_una_nueva_y_rechaza_otra_enmascarada()
+    {
+        var transaccion = Transaccion.Registrar(TipoTransaccion.Egreso, 1, 1, 1, new DateOnly(2026, 8, 1), 100m, "4111111111111111", null, FechaRegistro);
+
+        Editar(transaccion, "**** **** **** 1111").IsSuccess.Should().BeTrue();
+        transaccion.NumeroTarjeta.Should().Be("**** **** **** 1111");
+
+        var ajena = Editar(transaccion, "**** **** **** 9999");
+        ajena.Error!.Code.Should().Be("transacciones.tarjeta_enmascarada");
+        transaccion.NumeroTarjeta.Should().Be("**** **** **** 1111");
+
+        Editar(transaccion, "5500 0000 0000 0004").IsSuccess.Should().BeTrue();
+        transaccion.NumeroTarjeta.Should().Be("**** **** **** 0004");
+
+        Editar(transaccion, " ").IsSuccess.Should().BeTrue();
+        transaccion.NumeroTarjeta.Should().BeNull();
+    }
+
+    [Fact]
+    public void Una_transaccion_anulada_no_se_puede_editar()
+    {
+        var transaccion = Transaccion.Registrar(TipoTransaccion.Egreso, 1, 1, 1, new DateOnly(2026, 8, 1), 100m, null, null, FechaRegistro);
+        transaccion.Anular();
+
+        var resultado = transaccion.Editar(TipoTransaccion.Egreso, 1, 1, new DateOnly(2026, 8, 1), 500m, null, null, FechaRegistro);
+
+        resultado.Error!.Code.Should().Be("transacciones.anulada_no_editable");
+        transaccion.Monto.Should().Be(100m);
+        transaccion.FechaModificacion.Should().BeNull();
+    }
+
+    private static Finanzas.SharedKernel.Results.Result Editar(Transaccion transaccion, string? tarjeta) =>
+        transaccion.Editar(transaccion.Tipo, transaccion.ConceptoId, transaccion.TipoPagoId, transaccion.FechaTransaccion, transaccion.Monto, tarjeta, null, FechaRegistro);
 }
 
 public sealed class EstadoLimiteEgresosTests
@@ -124,4 +193,33 @@ public sealed class RegistrarTransaccionValidatorTests
 
     private static RegistrarTransaccionRequest SolicitudValida() =>
         new(TipoTransaccion.Egreso, 1, 1, 1, Hoy, 1_500m, "4111 1111 1111 1111", "Compra del mes");
+}
+
+public sealed class ActualizarTransaccionValidatorTests
+{
+    private readonly ActualizarTransaccionValidator _validator = new(new FixedTimeProvider(new DateTimeOffset(2026, 9, 15, 10, 0, 0, TimeSpan.Zero)));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("**** **** **** 1111")]
+    [InlineData("4111 1111 1111 1111")]
+    public void Acepta_sin_tarjeta_la_enmascarada_registrada_o_un_numero_completo(string? tarjeta) =>
+        _validator.Validate(SolicitudValida() with { NumeroTarjeta = tarjeta }).IsValid.Should().BeTrue();
+
+    [Fact]
+    public void Aplica_las_mismas_reglas_que_el_registro()
+    {
+        var resultado = _validator.Validate(SolicitudValida() with { FechaTransaccion = new DateOnly(2026, 9, 16), Monto = 10.555m, NumeroTarjeta = "4111 1111 1111 1112", ConceptoId = 0 });
+
+        resultado.Errors.Select(e => e.PropertyName).Should().BeEquivalentTo(
+        [
+            nameof(ActualizarTransaccionRequest.FechaTransaccion),
+            nameof(ActualizarTransaccionRequest.Monto),
+            nameof(ActualizarTransaccionRequest.NumeroTarjeta),
+            nameof(ActualizarTransaccionRequest.ConceptoId)
+        ]);
+    }
+
+    private static ActualizarTransaccionRequest SolicitudValida() =>
+        new(TipoTransaccion.Egreso, 1, 1, new DateOnly(2026, 9, 10), 1_500m, null, "Corrección");
 }

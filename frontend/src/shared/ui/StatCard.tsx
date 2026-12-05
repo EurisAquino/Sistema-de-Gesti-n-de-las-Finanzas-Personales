@@ -25,14 +25,14 @@ interface StatCardProps {
 
 export function StatCard({ label, value, icon, tone = 'neutral', hint, loading }: StatCardProps) {
   return (
-    <Card className="p-6">
+    <Card className="min-w-0 p-6">
       <div className="flex items-start justify-between gap-3">
         <p className="caption text-fg-muted">{label}</p>
         <span className={cn('flex size-9 items-center justify-center rounded-full', iconos[tone])} aria-hidden>
           {icon}
         </span>
       </div>
-      {loading ? <Skeleton className="mt-3 h-8 w-32" /> : <p className="tabular mt-2 text-2xl font-semibold text-fg xl:text-xl 2xl:text-2xl">{value}</p>}
+      {loading ? <Skeleton className="mt-3 h-8 w-32" /> : <p className="tabular mt-2 text-2xl font-semibold [overflow-wrap:anywhere] text-fg xl:text-xl 2xl:text-2xl">{value}</p>}
       {hint && <div className="mt-1 text-xs text-fg-muted">{hint}</div>}
     </Card>
   )

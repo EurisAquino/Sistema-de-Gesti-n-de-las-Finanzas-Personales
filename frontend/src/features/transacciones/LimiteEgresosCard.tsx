@@ -38,9 +38,9 @@ export function LimiteEgresosCard({ estado, loading }: { estado?: EstadoLimiteEg
   const tonoBarra = descripcion.tono === 'neutral' ? 'success' : descripcion.tono
 
   return (
-    <Card className="flex flex-col p-6">
-      <div className="flex items-start justify-between gap-2">
-        <div>
+    <Card className="flex min-w-0 flex-col p-6">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
           <h2 className="text-lg font-semibold">Límite de egresos</h2>
           <p className="text-xs text-fg-muted">
             Período {formatFecha(estado.periodoDesde)} – {formatFecha(estado.periodoHasta)}

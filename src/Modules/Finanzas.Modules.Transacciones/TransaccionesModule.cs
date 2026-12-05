@@ -38,12 +38,13 @@ public static class TransaccionesModule
         transacciones.MapConsultarLimiteEgresos();
         transacciones.MapObtenerTransaccion();
         transacciones.MapRegistrarTransaccion();
+        transacciones.MapActualizarTransaccion();
         transacciones.MapAnularTransaccion();
 
         return app;
     }
 
-    /// <summary>Consulta, registro y anulación de las transacciones propias, para cualquier cuenta autenticada.</summary>
+    /// <summary>Consulta, registro, edición y anulación de las transacciones propias, para cualquier cuenta autenticada.</summary>
     public static IEndpointRouteBuilder MapTransaccionesMiCuenta(this IEndpointRouteBuilder app)
     {
         var mias = app.MapGroup("/api/me/transacciones").WithTags("Mi cuenta").RequireAuthorization();

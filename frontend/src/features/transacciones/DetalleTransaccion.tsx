@@ -1,9 +1,18 @@
+import { Pencil } from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
 import { formatFecha, formatFechaHora, formatMoneda } from '@/shared/lib/format'
+import { Button } from '@/shared/ui/Button'
 import { Modal } from '@/shared/ui/Modal'
 import type { Transaccion } from './api'
 
-export function DetalleTransaccion({ transaccion: t, onClose }: { transaccion: Transaccion; onClose: () => void }) {
+interface DetalleTransaccionProps {
+  transaccion: Transaccion
+  onClose: () => void
+  /** Si se indica, una transacción activa muestra el botón para editarla. */
+  onEditar?: (transaccion: Transaccion) => void
+}
+
+export function DetalleTransaccion({ transaccion: t, onClose, onEditar }: DetalleTransaccionProps) {
   const filas: [string, string | null][] = [
     ['Tipo', t.tipo],
     ['Usuario', t.usuario],
@@ -14,12 +23,31 @@ export function DetalleTransaccion({ transaccion: t, onClose }: { transaccion: T
     ['No. tarjeta', t.numeroTarjeta],
     ['Fecha de transacción', formatFecha(t.fechaTransaccion)],
     ['Fecha de registro', formatFechaHora(t.fechaRegistro)],
+    ['Última modificación', t.fechaModificacion && formatFechaHora(t.fechaModificacion)],
     ['Estado', t.estado],
     ['Comentario', t.comentario],
   ]
+  const editable = Boolean(onEditar) && t.estado === 'Activa'
 
   return (
-    <Modal open onClose={onClose} title={`Transacción No. ${t.id}`} size="sm">
+    <Modal
+      open
+      onClose={onClose}
+      title={`Transacción No. ${t.id}`}
+      size="sm"
+      footer={
+        editable && (
+          <>
+            <Button variant="secondary" onClick={onClose}>
+              Cerrar
+            </Button>
+            <Button icon={<Pencil className="size-4" />} onClick={() => onEditar?.(t)}>
+              Editar
+            </Button>
+          </>
+        )
+      }
+    >
       <p className={cn('tabular mb-4 text-3xl font-semibold', t.tipo === 'Ingreso' ? 'text-income' : 'text-fg')}>
         {t.tipo === 'Ingreso' ? '+' : '−'}
         {formatMoneda(t.monto)}
@@ -30,7 +58,7 @@ export function DetalleTransaccion({ transaccion: t, onClose }: { transaccion: T
           .map(([etiqueta, valor]) => (
             <div key={etiqueta} className="flex justify-between gap-4 py-2">
               <dt className="text-fg-muted">{etiqueta}</dt>
-              <dd className="text-right font-medium">{valor}</dd>
+              <dd className="text-right font-medium [overflow-wrap:anywhere]">{valor}</dd>
             </div>
           ))}
       </dl>
