@@ -105,10 +105,7 @@ export function AppLayout() {
         <div className="flex h-16 items-center justify-between px-5">
           <div className="flex items-center gap-2.5">
             <img src="/favicon.svg" alt="" className="size-8" />
-            <div className="leading-tight">
-              <p className="text-sm font-semibold">Finanzas</p>
-              <p className="text-xs text-fg-muted">Personales</p>
-            </div>
+            <p className="text-base font-semibold">Finora</p>
           </div>
           <IconButton label="Cerrar menú" className="lg:hidden" onClick={() => setMenuAbierto(false)}>
             <X className="size-5" />

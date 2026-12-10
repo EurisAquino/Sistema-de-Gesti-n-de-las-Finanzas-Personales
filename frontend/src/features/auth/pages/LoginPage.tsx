@@ -18,7 +18,7 @@ export function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
           <img src="/favicon.svg" alt="" className="mb-3 size-12" />
-          <h1 className="text-3xl font-semibold">Finanzas Personales</h1>
+          <h1 className="text-3xl font-semibold">Finora</h1>
           <p className="mt-2 text-base font-light text-fg">Inicie sesión para continuar.</p>
         </div>
         <Card className="p-6">

@@ -19,7 +19,7 @@ export function DashboardPage() {
       <Card className="mx-auto mt-10 max-w-lg">
         <EmptyState
           icon={<UserPlus className="size-6" />}
-          title="Bienvenido a Finanzas Personales"
+          title="Bienvenido a Finora"
           description="Para comenzar, cree un usuario con su límite de egresos y fecha de corte."
           action={
             <Link to="/usuarios">

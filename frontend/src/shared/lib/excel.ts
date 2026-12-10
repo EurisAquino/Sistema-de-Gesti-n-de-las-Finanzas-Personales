@@ -80,7 +80,7 @@ export async function construirLibro<T>(reporte: ReporteExcel<T>): Promise<Workb
   const ultimaColumna = columnas.length
 
   const libro = new ExcelJS.Workbook()
-  libro.creator = 'Finanzas Personales'
+  libro.creator = 'Finora'
   libro.created = new Date()
 
   const hoja = libro.addWorksheet(reporte.hoja.slice(0, 31), {

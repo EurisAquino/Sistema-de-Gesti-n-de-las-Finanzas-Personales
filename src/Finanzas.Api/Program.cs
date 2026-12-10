@@ -53,7 +53,7 @@ app.UseMiddleware<AntiforgeryValidationMiddleware>();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
-    app.MapScalarApiReference(options => options.WithTitle("Finanzas Personales API")).AllowAnonymous();
+    app.MapScalarApiReference(options => options.WithTitle("Finora API")).AllowAnonymous();
 }
 
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))

@@ -1,4 +1,6 @@
-# Sistema de Gestión de las Finanzas Personales
+# Finora
+
+Sistema de gestión de las finanzas personales.
 
 Aplicación web para registrar ingresos y egresos, controlar el límite mensual de gastos por usuario y ejecutar el corte contable mensual.
 
