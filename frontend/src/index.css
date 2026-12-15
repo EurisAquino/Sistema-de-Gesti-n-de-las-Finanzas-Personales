@@ -206,6 +206,18 @@
   }
 }
 
+/*
+ * Áreas seguras del teléfono (muesca, Dynamic Island, indicador de inicio). Solo la app instalada las expone, porque
+ * declara viewport-fit=cover; en el navegador valen 0 y estas utilidades no cambian nada.
+ */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
 @media print {
   .no-print {
     display: none !important;

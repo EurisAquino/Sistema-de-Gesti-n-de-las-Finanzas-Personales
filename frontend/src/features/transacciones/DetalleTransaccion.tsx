@@ -1,4 +1,4 @@
-import { Pencil } from 'lucide-react'
+import { Ban, Pencil } from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
 import { formatFecha, formatFechaHora, formatMoneda } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/Button'
@@ -10,9 +10,11 @@ interface DetalleTransaccionProps {
   onClose: () => void
   /** Si se indica, una transacción activa muestra el botón para editarla. */
   onEditar?: (transaccion: Transaccion) => void
+  /** Si se indica, una transacción activa muestra el botón para anularla (la lista móvil no tiene acciones por fila). */
+  onAnular?: (transaccion: Transaccion) => void
 }
 
-export function DetalleTransaccion({ transaccion: t, onClose, onEditar }: DetalleTransaccionProps) {
+export function DetalleTransaccion({ transaccion: t, onClose, onEditar, onAnular }: DetalleTransaccionProps) {
   const filas: [string, string | null][] = [
     ['Tipo', t.tipo],
     ['Usuario', t.usuario],
@@ -28,22 +30,31 @@ export function DetalleTransaccion({ transaccion: t, onClose, onEditar }: Detall
     ['Comentario', t.comentario],
   ]
   const editable = Boolean(onEditar) && t.estado === 'Activa'
+  const anulable = Boolean(onAnular) && t.estado === 'Activa'
 
   return (
     <Modal
       open
+      pantallaCompletaEnMovil
       onClose={onClose}
       title={`Transacción No. ${t.id}`}
       size="sm"
       footer={
-        editable && (
+        (editable || anulable) && (
           <>
+            {anulable && (
+              <Button variant="outline" icon={<Ban className="size-4 text-expense" />} onClick={() => onAnular?.(t)} className="mr-auto">
+                <span className="text-expense">Anular</span>
+              </Button>
+            )}
             <Button variant="secondary" onClick={onClose}>
               Cerrar
             </Button>
-            <Button icon={<Pencil className="size-4" />} onClick={() => onEditar?.(t)}>
-              Editar
-            </Button>
+            {editable && (
+              <Button icon={<Pencil className="size-4" />} onClick={() => onEditar?.(t)}>
+                Editar
+              </Button>
+            )}
           </>
         )
       }

@@ -1,3 +1,5 @@
+import { transporteWeb, type RespuestaTransporte, type Transporte } from './transporte'
+
 /** Respuesta de error RFC 7807 que devuelve la API (ProblemDetails / ValidationProblemDetails). */
 export interface ProblemDetails {
   title?: string
@@ -57,23 +59,47 @@ export function toQueryString(params: QueryParams = {}): string {
 }
 
 /*
- * La sesión viaja en una cookie HttpOnly que el navegador envía sola (credentials: 'include'); el frontend nunca
- * la lee ni guarda tokens de autenticación. El token anti-CSRF solo se mantiene en memoria y se envía en las
- * solicitudes que modifican estado.
+ * La sesión viaja en una cookie HttpOnly que gestiona el transporte (el navegador en la web, la capa nativa en la app
+ * instalada); el frontend nunca la lee ni guarda tokens de autenticación. El token anti-CSRF solo se mantiene en
+ * memoria y se envía en las solicitudes que modifican estado.
  */
+let transporte: Transporte = transporteWeb
 let tokenCsrf: string | null = null
 let tokenCsrfPendiente: Promise<string> | null = null
 let alExpirarSesion: (() => void) | null = null
+
+/** La app instalada sustituye el transporte web por el nativo antes de la primera solicitud. Descarta el token anti-CSRF. */
+export function usarTransporte(nuevo: Transporte) {
+  transporte = nuevo
+  tokenCsrf = null
+  tokenCsrfPendiente = null
+}
 
 /** Registra qué hacer cuando la API responde 401 fuera de los endpoints de autenticación (sesión expirada o revocada). */
 export function onSesionExpirada(handler: (() => void) | null) {
   alExpirarSesion = handler
 }
 
+const SIN_CONEXION = 'No se pudo conectar con el servidor. Verifique que la API esté en ejecución.'
+
+/**
+ * En la app instalada un fallo de red tiene otra lectura: si la solicitud ya salió, la operación pudo guardarse aunque
+ * no llegara la respuesta. La compilación web conserva su mensaje (esta comprobación se resuelve al compilar).
+ */
+function mensajeSinConexion(method: string, path: string, enviada: boolean): string {
+  if (import.meta.env.MODE !== 'mobile') return SIN_CONEXION
+  if (path === '/auth/logout') return 'Se cerró la sesión en este dispositivo, pero no se pudo confirmar el cierre en el servidor.'
+  if (enviada && !METODOS_SEGUROS.has(method) && !path.startsWith('/auth/')) {
+    return 'No se pudo confirmar si la operación se guardó. Revise el historial antes de repetirla.'
+  }
+  return 'No se pudo conectar con el servidor. Revise su conexión a internet e intente de nuevo.'
+}
+
 function obtenerTokenCsrf(): Promise<string> {
   if (tokenCsrf) return Promise.resolve(tokenCsrf)
 
-  tokenCsrfPendiente ??= fetch(`${BASE_URL}/auth/csrf`, { credentials: 'include' })
+  tokenCsrfPendiente ??= transporte
+    .enviar(`${BASE_URL}/auth/csrf`, { method: 'GET', headers: {} })
     .then(async (response) => {
       if (!response.ok) throw new ApiError(response.status, { title: 'No se pudo preparar la solicitud segura.' })
       const { token } = (await response.json()) as { token: string }
@@ -87,23 +113,33 @@ function obtenerTokenCsrf(): Promise<string> {
   return tokenCsrfPendiente
 }
 
-async function request<T>(method: string, path: string, body?: unknown, reintentarCsrf = true): Promise<T> {
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const actual = transporte
+  if (path !== '/auth/logout' || !actual.olvidarSesion) return enviar<T>(method, path, body)
+
+  try {
+    return await enviar<T>(method, path, body)
+  } finally {
+    // Pase lo que pase con la API, el dispositivo deja de enviar la sesión: no reaparece al recuperar la conexión.
+    await actual.olvidarSesion().catch(() => undefined)
+  }
+}
+
+async function enviar<T>(method: string, path: string, body?: unknown, reintentarCsrf = true): Promise<T> {
   const modificaEstado = !METODOS_SEGUROS.has(method)
-  let response: Response
+  let enviada = false
+  let response: RespuestaTransporte
   try {
     const headers: Record<string, string> = {}
     if (body !== undefined) headers['Content-Type'] = 'application/json'
     if (modificaEstado) headers[CABECERA_CSRF] = await obtenerTokenCsrf()
+    const cuerpo = body === undefined ? undefined : JSON.stringify(body)
 
-    response = await fetch(`${BASE_URL}${path}`, {
-      method,
-      headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-      credentials: 'include',
-    })
+    enviada = true
+    response = await transporte.enviar(`${BASE_URL}${path}`, { method, headers, body: cuerpo })
   } catch (error) {
     if (error instanceof ApiError) throw error
-    throw new ApiError(0, { title: 'No se pudo conectar con el servidor. Verifique que la API esté en ejecución.' })
+    throw new ApiError(0, { title: mensajeSinConexion(method, path, enviada) })
   }
 
   // El token anti-CSRF está ligado a la identidad: se descarta al iniciar o cerrar sesión.
@@ -114,7 +150,7 @@ async function request<T>(method: string, path: string, body?: unknown, reintent
 
     if (modificaEstado && reintentarCsrf && response.status === 400 && problem.code === 'auth.csrf_invalido') {
       tokenCsrf = null
-      return request<T>(method, path, body, false)
+      return enviar<T>(method, path, body, false)
     }
 
     if (response.status === 401 && !path.startsWith('/auth/')) alExpirarSesion?.()

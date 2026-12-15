@@ -9,6 +9,7 @@ Aplicación web para registrar ingresos y egresos, controlar el límite mensual 
 | Backend | .NET 10 · ASP.NET Core Minimal APIs (REST) · FluentValidation · ASP.NET Core Identity (cookies) |
 | Persistencia | EF Core 10 · MySQL 8.4 (`MySql.EntityFrameworkCore`) |
 | Frontend | React 19 · TypeScript · Vite · Tailwind CSS 4 · TanStack Query · React Hook Form + Zod · Recharts |
+| Móvil | Capacitor 9 (iOS; Android más adelante), sobre el mismo frontend · ver [docs/movil.md](docs/movil.md) |
 | Tests | xUnit v3 (unitarios + integración con `WebApplicationFactory` y MySQL real) · Vitest |
 
 ## Arquitectura
@@ -110,6 +111,10 @@ cd frontend
 npm install
 npm run dev        # http://localhost:5173 (redirige /api a la API)
 ```
+
+### 5. App móvil (opcional)
+
+La app de iOS empaqueta este mismo frontend con Capacitor y no cambia la web. La compilación, el proyecto `frontend/ios/` y el workflow de Codemagic (`codemagic.yaml`) están explicados en [docs/movil.md](docs/movil.md).
 
 ### Tests
 

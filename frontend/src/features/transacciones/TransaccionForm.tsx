@@ -187,6 +187,7 @@ export function TransaccionForm({ onClose, tipoInicial = 'Egreso', usuarioPropio
   return (
     <Modal
       open
+      pantallaCompletaEnMovil
       onClose={onClose}
       title={original ? `Editar transacción No. ${original.id}` : 'Registrar transacción'}
       description={

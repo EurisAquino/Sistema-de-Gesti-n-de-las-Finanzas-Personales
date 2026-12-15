@@ -120,12 +120,13 @@ export function Pagination({ page, totalPages, totalItems, onPageChange }: Pagin
         {totalItems} registro{totalItems === 1 ? '' : 's'} · página {page} de {Math.max(totalPages, 1)}
       </span>
       <div className="flex gap-2">
+        {/* En pantallas táctiles angostas los botones crecen a 44 px, el objetivo táctil mínimo. */}
         <button
           type="button"
           aria-label="Página anterior"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-border bg-surface transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-border bg-surface transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 max-md:size-11"
         >
           <ChevronLeft className="size-4" />
         </button>
@@ -134,7 +135,7 @@ export function Pagination({ page, totalPages, totalItems, onPageChange }: Pagin
           aria-label="Página siguiente"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
-          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-border bg-surface transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-border bg-surface transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 max-md:size-11"
         >
           <ChevronRight className="size-4" />
         </button>

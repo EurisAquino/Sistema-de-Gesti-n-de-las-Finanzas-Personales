@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router'
@@ -19,14 +19,31 @@ const queryClient = new QueryClient({
   },
 })
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <UsuarioActivoProvider>
-          <RouterProvider router={router} />
-        </UsuarioActivoProvider>
-      </AuthProvider>
-    </QueryClientProvider>
-  </StrictMode>,
-)
+async function arrancar() {
+  let extrasNativos: ReactNode = null
+  // Solo la compilación móvil (vite build --mode mobile) incluye este bloque; en la web se elimina al compilar.
+  if (import.meta.env.MODE === 'mobile') {
+    try {
+      const { prepararMovil } = await import('@/app/movil/prepararMovil')
+      extrasNativos = await prepararMovil(queryClient)
+    } catch (error) {
+      // Mejor una app que informa errores de conexión que una pantalla en blanco.
+      console.error('No se pudo preparar la app instalada.', error)
+    }
+  }
+
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <UsuarioActivoProvider>
+            <RouterProvider router={router} />
+            {extrasNativos}
+          </UsuarioActivoProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    </StrictMode>,
+  )
+}
+
+void arrancar()
