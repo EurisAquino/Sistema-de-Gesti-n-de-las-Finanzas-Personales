@@ -1,0 +1,87 @@
+# Compilación remota de Finora para iOS (FIO-02A).
+#
+# Este workflow solo comprueba que la app compila: genera una app de simulador
+# sin firma, que no se instala en un iPhone. No necesita la membresía de Apple
+# Developer, certificados ni perfiles. Se ejecuta a mano desde Codemagic
+# ("Start new build"), porque no tiene sección "triggering".
+#
+# Guía completa: docs/movil.md
+
+workflows:
+  finora-ios-check:
+    name: Finora iOS - verificación sin firma
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      # Capacitor 9 requiere Node 24 o posterior y Xcode 27 o posterior.
+      # Tras el primer build correcto, fijar aquí la versión de Xcode validada
+      # (por ejemplo, 27.2) para que un cambio de imagen no rompa la compilación.
+      node: 24
+      xcode: latest
+      vars:
+        # Dirección de relleno: el dominio .invalid nunca resuelve, así que la
+        # app compila pero no se conecta a ninguna API. Basta para FIO-02A.
+        # La URL real de pruebas se configura en el workflow firmado de
+        # FIO-02B mediante el grupo de variables finora_staging.
+        # Las variables VITE_* quedan dentro de la app: nunca poner secretos.
+        VITE_API_URL: https://api.finora.invalid/api
+    scripts:
+      - name: Versiones de las herramientas
+        script: |
+          set -eu
+          node --version
+          npm --version
+          xcodebuild -version
+
+      - name: Pruebas y compilación móvil de React
+        script: |
+          set -eu
+          cd frontend
+          npm ci
+          npm test
+          npm run build:movil
+          test -f dist/index.html
+          grep -q 'viewport-fit=cover' dist/index.html
+
+      - name: Sincronizar el proyecto iOS
+        script: |
+          set -eu
+          cd frontend
+          test -d ios/App/App.xcodeproj || { echo "Falta frontend/ios: debe estar versionado en el repositorio."; exit 1; }
+          npx cap sync ios
+          test -f ios/App/App/public/index.html
+          test -L ios/App/CapApp-SPM/symlinks/capacitor-ios
+          for plugin in app keyboard privacy-screen; do
+            grep -q "@capacitor/$plugin\"" ios/App/CapApp-SPM/Package.swift || { echo "El plugin @capacitor/$plugin no quedó registrado en Package.swift."; exit 1; }
+          done
+          echo "--- Package.swift generado"
+          cat ios/App/CapApp-SPM/Package.swift
+          echo "--- Cambios de la sincronización respecto al repositorio"
+          git status --short -- ios
+          xcodebuild -list -project ios/App/App.xcodeproj
+
+      - name: Compilar para el simulador
+        script: |
+          set -eu
+          cd frontend
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$CM_BUILD_DIR/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Empaquetar la app de simulador
+        script: |
+          set -eu
+          APP="$CM_BUILD_DIR/build/Build/Products/Debug-iphonesimulator/App.app"
+          test -d "$APP"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :CFBundleDisplayName' "$APP/Info.plist"
+          mkdir -p "$CM_BUILD_DIR/out"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "$CM_BUILD_DIR/out/Finora-simulador.zip"
+
+    artifacts:
+      - out/Finora-simulador.zip
