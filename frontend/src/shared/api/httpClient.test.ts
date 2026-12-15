@@ -2,6 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, http, onSesionExpirada, usarTransporte } from './httpClient'
 import { transporteWeb, type RespuestaTransporte, type SolicitudTransporte, type Transporte } from './transporte'
 
+// El cliente fija la URL base al cargarse (VITE_API_URL o, si no existe, /api) y estas pruebas usan la ruta de la web.
+// Se fija antes de importar el módulo porque el entorno puede traer otra: en Codemagic apunta a la API de la app.
+vi.hoisted(() => {
+  vi.stubEnv('VITE_API_URL', '/api')
+})
+
 type Llamada = SolicitudTransporte & { url: string }
 type Responder = (llamada: Llamada) => RespuestaTransporte | Promise<RespuestaTransporte>
 
